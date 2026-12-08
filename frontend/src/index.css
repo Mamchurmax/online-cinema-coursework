@@ -217,6 +217,28 @@ a {
   outline-offset: 1px;
 }
 
+/* Marked invalid only after the user has left the field or tried to submit,
+   with a tinted background as well, so the state is not shown by colour alone. */
+.input:user-invalid {
+  border-color: var(--accent);
+  background: rgb(229 72 77 / 0.08);
+}
+
+.field__hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.field__error {
+  display: none;
+  color: #ff9a9e;
+  font-size: 0.8rem;
+}
+
+.input:user-invalid + .field__error {
+  display: block;
+}
+
 .button--ghost {
   background: transparent;
   border: 1px solid var(--border);
@@ -1751,4 +1773,3 @@ code {
     }
   }
 }
-

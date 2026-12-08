@@ -7,11 +7,14 @@ import { ApiError } from "./api/client";
 import { AuthProvider } from "./auth/AuthProvider";
 import "./index.css";
 import { router } from "./router";
+import { syncAriaInvalid } from "./utils/userInvalidAria";
 
 // Popover is new enough that older browsers (e.g. Safari before 17) lack it.
 if (!("popover" in HTMLElement.prototype)) {
   void import("@oddbird/popover-polyfill");
 }
+
+syncAriaInvalid();
 
 const queryClient = new QueryClient({
   defaultOptions: {

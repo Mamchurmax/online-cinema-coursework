@@ -70,7 +70,9 @@ export function AuthPage({ mode }: { mode: Mode }) {
               required
               maxLength={100}
               autoComplete="nickname"
+              aria-errormessage="name-error"
             />
+            <span id="name-error" className="field__error">Вкажіть ім'я.</span>
           </label>
         )}
         <label className="field">
@@ -82,10 +84,17 @@ export function AuthPage({ mode }: { mode: Mode }) {
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
+            aria-errormessage="email-error"
           />
+          <span id="email-error" className="field__error">Введіть адресу на зразок name@example.com.</span>
         </label>
         <label className="field">
           <span className="field__label">Пароль</span>
+          {!isLogin && (
+            <span id="password-hint" className="field__hint">
+              Щонайменше 8 символів
+            </span>
+          )}
           <input
             className="input"
             type="password"
@@ -94,7 +103,12 @@ export function AuthPage({ mode }: { mode: Mode }) {
             required
             minLength={isLogin ? undefined : 8}
             autoComplete={isLogin ? "current-password" : "new-password"}
+            aria-describedby={isLogin ? undefined : "password-hint"}
+            aria-errormessage="password-error"
           />
+          <span id="password-error" className="field__error">
+            {isLogin ? "Введіть пароль." : "Пароль закороткий: потрібно щонайменше 8 символів."}
+          </span>
         </label>
 
         {error && (
