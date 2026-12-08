@@ -26,9 +26,9 @@ function ContinueCard({ entry }: { entry: HistoryEntry }) {
   const percent = Math.min(100, (entry.progress_sec / entry.duration_sec) * 100);
 
   return (
-    <Link to={historyLink(entry)} className="continue-card">
+    <Link to={historyLink(entry)} viewTransition className="continue-card">
       <div className="continue-card__image">
-        <Poster src={entry.backdrop_url ?? entry.poster_url} title={entry.title} />
+        <Poster src={entry.backdrop_url ?? entry.poster_url} title={entry.title} eager />
         <span className="continue-card__play" aria-hidden="true">
           ▶
         </span>

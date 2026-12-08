@@ -106,6 +106,32 @@ a {
   padding-bottom: 48px;
 }
 
+/* The layout focuses <main> after a page change; that focus is not the user's, so no ring. */
+.main:focus {
+  outline: none;
+}
+
+/* Page transitions (viewTransition links). The header stays put, the page cross-fades,
+   and the clicked poster moves into the poster of the title page. */
+.header {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
+::view-transition-group(title-poster) {
+  animation-duration: 0.35s;
+}
+
+::view-transition-old(title-poster),
+::view-transition-new(title-poster) {
+  height: 100%;
+  object-fit: cover;
+}
+
 .page-title {
   margin: 0 0 12px;
   font-size: 1.75rem;

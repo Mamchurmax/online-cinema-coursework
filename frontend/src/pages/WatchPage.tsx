@@ -33,7 +33,7 @@ export function WatchPage() {
   }
 
   const back = (
-    <Link to={`/titles/${titleId}`} className="back-link">
+    <Link to={`/titles/${titleId}`} viewTransition className="back-link">
       ← {episodeId ? "До серіалу" : "До сторінки фільму"}
     </Link>
   );

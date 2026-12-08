@@ -61,11 +61,11 @@ function HistoryItem({ entry }: { entry: HistoryEntry }) {
 
   return (
     <li className="history-item">
-      <Link to={historyLink(entry)} className="history-item__poster">
+      <Link to={historyLink(entry)} viewTransition className="history-item__poster">
         <Poster src={entry.poster_url} title={entry.title} />
       </Link>
       <div className="history-item__info">
-        <Link to={`/titles/${entry.title_id}`} className="history-item__title">
+        <Link to={`/titles/${entry.title_id}`} viewTransition className="history-item__title">
           {entry.title}
         </Link>
         {entry.episode && (
@@ -83,7 +83,7 @@ function HistoryItem({ entry }: { entry: HistoryEntry }) {
         </p>
       </div>
       <div className="history-item__actions">
-        <Link to={historyLink(entry)} className="button button--small">
+        <Link to={historyLink(entry)} viewTransition className="button button--small">
           {entry.completed ? "Ще раз" : "Продовжити"}
         </Link>
         <button

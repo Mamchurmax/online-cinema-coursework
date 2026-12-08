@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 
 import { useAuth } from "../auth/AuthProvider";
 import { useMySubscription } from "../hooks/useAccount";
@@ -7,35 +8,36 @@ import { NotificationBell } from "./NotificationBell";
 
 export function Layout() {
   const { user } = useAuth();
+  const mainRef = useMainFocusOnNavigation();
   return (
     <div className="app">
       <header className="header">
         <div className="container header__inner">
-          <Link to="/" className="logo">
+          <Link to="/" viewTransition className="logo">
             <span className="logo__mark" aria-hidden="true">
               ▶
             </span>
             Кінотеатр
           </Link>
           <nav className="nav">
-            <NavLink to="/" end className="nav__link">
+            <NavLink to="/" end viewTransition className="nav__link">
               Каталог
             </NavLink>
             {user && (
               <>
-                <NavLink to="/favorites" className="nav__link">
+                <NavLink to="/favorites" viewTransition className="nav__link">
                   Вибране
                 </NavLink>
-                <NavLink to="/history" className="nav__link">
+                <NavLink to="/history" viewTransition className="nav__link">
                   Історія
                 </NavLink>
               </>
             )}
-            <NavLink to="/plans" className="nav__link">
+            <NavLink to="/plans" viewTransition className="nav__link">
               Тарифи
             </NavLink>
             {user?.role === "admin" && (
-              <NavLink to="/admin" className="nav__link nav__link--admin">
+              <NavLink to="/admin" viewTransition className="nav__link nav__link--admin">
                 Адмінка
               </NavLink>
             )}
@@ -44,7 +46,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="container main">
+      <main className="container main" ref={mainRef} tabIndex={-1}>
         <Outlet />
       </main>
 
@@ -56,6 +58,29 @@ export function Layout() {
       </footer>
     </div>
   );
+}
+
+/**
+ * A new page opens at the top and gets the focus, so keyboard and screen reader users
+ * don't stay on a link that is gone. Only the path counts: catalog filters live in the
+ * query string and change while the user types. Back/forward keeps the browser's scroll.
+ */
+function useMainFocusOnNavigation() {
+  const mainRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
+  return mainRef;
 }
 
 function UserMenu() {

@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import type { Season, TitleDetail } from "../api/types";
 import { FavoriteButton } from "../components/FavoriteButton";
 import { Poster } from "../components/Poster";
+import { TITLE_POSTER_TRANSITION } from "../components/TitleCard";
 import { StateMessage } from "../components/StateMessage";
 import { useTitle } from "../hooks/useCatalog";
 import { formatDuration, formatRating, plural, TITLE_TYPE_LABEL } from "../utils/format";
@@ -85,10 +86,16 @@ function TitleHero({ title }: { title: TitleDetail }) {
       style={title.backdrop_url ? { backgroundImage: `url(${title.backdrop_url})` } : undefined}
     >
       <div className="title-hero__overlay">
-        <Poster src={title.poster_url} title={title.title} className="title-hero__poster" />
+        <Poster
+          src={title.poster_url}
+          title={title.title}
+          className="title-hero__poster"
+          fetchPriority="high"
+          transitionName={TITLE_POSTER_TRANSITION}
+        />
 
         <div className="title-hero__info">
-          <Link to="/" className="back-link">
+          <Link to="/" viewTransition className="back-link">
             ← Каталог
           </Link>
           <h1 className="title-hero__name">{title.title}</h1>
@@ -114,7 +121,7 @@ function TitleHero({ title }: { title: TitleDetail }) {
 
           <div className="title-hero__actions">
             {watchLink ? (
-              <Link to={watchLink} className="button button--play">
+              <Link to={watchLink} viewTransition className="button button--play">
                 ▶ Дивитися{firstEpisode ? ` · С${firstEpisode.season} Е${firstEpisode.number}` : ""}
               </Link>
             ) : (

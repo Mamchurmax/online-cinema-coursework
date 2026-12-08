@@ -67,9 +67,10 @@ export function Recommendations() {
         <p className="muted">Подивіться кілька фільмів — і тут з'являться добірки за вашими жанрами.</p>
       ) : (
         <div className="recommendations__row">
-          {data.map((item) => (
+          {data.map((item, index) => (
             <div key={item.title.id} className="recommendations__item">
-              <TitleCard title={item.title} />
+              {/* The row is on the first screen: load the posters that are visible at once. */}
+              <TitleCard title={item.title} source="recommendations" eager={index < 7} />
               <p className="recommendations__reason">{item.reason}</p>
             </div>
           ))}
