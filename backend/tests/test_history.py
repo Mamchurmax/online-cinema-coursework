@@ -130,7 +130,7 @@ def test_unknown_video_and_missing_entry_are_reported(
         history.remove(library["viewer"], library["movie"].id)
 
 
-# --- API -----------------------------------------------------------------------
+# --- API
 
 
 def login(client: TestClient, email: str) -> dict[str, str]:

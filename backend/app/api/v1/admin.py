@@ -69,7 +69,7 @@ def _error(exc: Exception) -> HTTPException:
     return HTTPException(_STATUS[type(exc)], str(exc) or type(exc).__name__)
 
 
-# --- dependencies ------------------------------------------------------------------
+# --- dependencies
 
 
 def get_catalog_admin(
@@ -108,7 +108,7 @@ MediaLibrary = Annotated[MediaLibraryService, Depends(get_media_library)]
 AccountsAdmin = Annotated[AccountsAdminService, Depends(get_accounts_admin)]
 
 
-# --- titles ------------------------------------------------------------------------
+# --- titles
 # Listing and details use the public catalog API (/catalog/titles), built with the
 # same CatalogQueryBuilder.
 
@@ -151,7 +151,7 @@ def import_title(body: TmdbImportRequest, _: AdminUser, catalog: CatalogAdmin):
         raise _error(exc) from None
 
 
-# --- seasons and episodes ---------------------------------------------------------
+# --- seasons and episodes
 
 
 @router.post("/titles/{title_id}/seasons", response_model=SeasonRead,
@@ -206,7 +206,7 @@ def delete_episode(episode_id: int, _: AdminUser, catalog: CatalogAdmin):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# --- videos ------------------------------------------------------------------------
+# --- videos
 
 
 def _video_read(asset: VideoAsset) -> VideoAssetAdminRead:
@@ -262,7 +262,7 @@ def detach_video(asset_id: int, _: AdminUser, library: MediaLibrary):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# --- ads ---------------------------------------------------------------------------
+# --- ads
 
 
 @router.get("/ads", response_model=list[AdAdminRead])
@@ -286,7 +286,7 @@ def update_ad(ad_id: int, body: AdUpdate, _: AdminUser, library: MediaLibrary):
         raise _error(exc) from None
 
 
-# --- plans -------------------------------------------------------------------------
+# --- plans
 
 
 @router.put("/plans/{plan_id}", response_model=PlanRead)
@@ -297,7 +297,7 @@ def update_plan(plan_id: int, body: PlanUpdate, _: AdminUser, accounts: Accounts
         raise _error(exc) from None
 
 
-# --- users -------------------------------------------------------------------------
+# --- users
 
 
 @router.get("/users", response_model=UserPage)

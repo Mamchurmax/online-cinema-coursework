@@ -51,7 +51,7 @@ class EventBus(EventPublisher):
 
 
 class NullPublisher(EventPublisher):
-    """Publisher that ignores events — for scripts and tests that do not need them."""
+    """Does nothing. For scripts and tests that don't care about events."""
 
     def publish(self, event: DomainEvent) -> None:
         pass

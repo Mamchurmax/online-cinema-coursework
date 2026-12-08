@@ -77,7 +77,7 @@ class ReportRepository:
     def __init__(self, db: Session) -> None:
         self._db = db
 
-    # --- viewing ---------------------------------------------------------------------
+    # --- viewing
 
     def watch_rows(self, start: datetime, end: datetime) -> list[WatchRow]:
         title_of_video = func.coalesce(VideoAsset.title_id, Season.title_id)
@@ -120,7 +120,7 @@ class ReportRepository:
             result.setdefault(title_id, []).append(name)
         return result
 
-    # --- users -----------------------------------------------------------------------
+    # --- users
 
     def count_users(self, before: datetime) -> int:
         return self._db.scalar(select(func.count(User.id)).where(User.created_at < before)) or 0
@@ -138,7 +138,7 @@ class ReportRepository:
         ).all()
         return {row[0]: UserInfo(*row) for row in rows}
 
-    # --- money -----------------------------------------------------------------------
+    # --- money
 
     def payments(self, start: datetime, end: datetime) -> list[PaymentRow]:
         rows = self._db.execute(

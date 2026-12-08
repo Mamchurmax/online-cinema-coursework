@@ -120,7 +120,7 @@ def read_favorites(user: CurrentUser, favorites: FavoriteServiceDep):
 
 @router.get("/favorites/ids", response_model=list[int])
 def read_favorite_ids(user: CurrentUser, favorites: FavoriteServiceDep):
-    """Just the ids — lets the catalog mark hearts without loading full titles."""
+    """Only the ids, so the catalog can mark hearts without loading whole titles."""
     return favorites.title_ids(user)
 
 

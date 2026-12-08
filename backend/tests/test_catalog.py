@@ -47,7 +47,7 @@ def run(session: Session, builder: CatalogQueryBuilder) -> tuple[list[str], int]
     return [t.title for t in items], total
 
 
-# --- Builder -------------------------------------------------------------------
+# --- Builder
 
 
 def test_builder_without_steps_returns_all_sorted_by_rating(session: Session, catalog) -> None:
@@ -111,7 +111,7 @@ def test_builder_clamps_pagination() -> None:
     assert (query.page, query.page_size) == (1, 100)
 
 
-# --- API -----------------------------------------------------------------------
+# --- API
 
 
 def test_search_endpoint_filters_and_paginates(client: TestClient, catalog) -> None:

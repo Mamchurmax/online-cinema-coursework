@@ -40,7 +40,7 @@ from app.services.payments.states import (
     SucceededState,
 )
 
-# --- State ---------------------------------------------------------------------
+# --- State
 
 
 def payment(status: PaymentStatus = PaymentStatus.PENDING) -> Payment:
@@ -69,7 +69,7 @@ def test_final_states_reject_every_transition(status: PaymentStatus, transition:
     assert context.payment.status is status
 
 
-# --- Factory Method --------------------------------------------------------------
+# --- Factory Method
 
 
 def test_factory_creates_the_configured_provider_once() -> None:
@@ -101,7 +101,7 @@ def test_mock_provider_follows_the_chosen_scenario(scenario, result) -> None:
     assert provider.bank_response(Payment(scenario=scenario), approved=False) is ChargeResult.FAILED
 
 
-# --- API: the whole chain ------------------------------------------------------
+# --- API: the whole chain
 
 
 @pytest.fixture
@@ -250,7 +250,7 @@ def test_premium_after_payment_unlocks_1080p_without_ads(
     assert (after["plan_code"], after["locked_qualities"], after["ad"]) == ("premium", [], None)
 
 
-# --- Expiry job ----------------------------------------------------------------
+# --- Expiry job
 
 
 def test_daily_check_reminds_and_expires(session: Session, plans: None) -> None:

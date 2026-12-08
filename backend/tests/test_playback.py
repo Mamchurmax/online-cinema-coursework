@@ -68,7 +68,7 @@ def hls_root(tmp_path: Path) -> Path:
     return tmp_path
 
 
-# --- Strategy ----------------------------------------------------------------
+# --- Strategy
 
 
 def test_policy_is_chosen_by_ads_setting() -> None:
@@ -94,7 +94,7 @@ def test_policy_ignores_unknown_quality_labels() -> None:
     assert FreePolicy(FREE).allowed_qualities(["hd", "360p", "4k"]) == ["360p"]
 
 
-# --- Proxy ---------------------------------------------------------------------
+# --- Proxy
 
 
 def test_real_source_makes_variant_links_absolute(hls_root: Path) -> None:
@@ -150,7 +150,7 @@ def test_proxy_denies_before_touching_the_real_source() -> None:
     assert real.calls == 0
 
 
-# --- API -----------------------------------------------------------------------
+# --- API
 
 
 @pytest.fixture

@@ -40,7 +40,7 @@ def build_report(
     date_from: date | None = None,
     date_to: date | None = None,
 ):
-    """Both dates are inclusive (UTC); by default — the last 30 days."""
+    """Both dates are inclusive (UTC). Without them you get the last 30 days."""
     try:
         return reports.build(code, date_from, date_to)
     except UnknownReportError as exc:

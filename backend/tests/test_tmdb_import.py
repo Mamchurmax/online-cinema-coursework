@@ -252,7 +252,7 @@ def count(session: Session, model: type) -> int:
     return session.scalar(select(func.count()).select_from(model))
 
 
-# --- Adapter: basic conversion -----------------------------------------------
+# --- Adapter: basic conversion
 
 
 def test_client_requires_token() -> None:
@@ -297,7 +297,7 @@ def test_adapter_converts_series_and_skips_specials(adapter: TmdbAdapter) -> Non
     assert [(c.code, c.name) for c in series.countries] == [("US", "США")]
 
 
-# --- Adapter: Ukrainian -> English -> original fallback -------------------------
+# --- Adapter: Ukrainian -> English -> original fallback
 
 
 def test_untranslated_movie_uses_english_us_texts_from_one_request(
@@ -343,7 +343,7 @@ def test_english_season_is_loaded_only_when_needed(
     assert fake_tmdb.requested("/tv/1399/season/2", "en-US") == 0  # fully translated
 
 
-# --- Adapter: countries, seasons, id lists ------------------------------------
+# --- Adapter: countries, seasons, id lists
 
 
 def test_adapter_loads_country_names_once(adapter: TmdbAdapter, fake_tmdb: FakeTmdb) -> None:
@@ -387,7 +387,7 @@ def test_adapter_discovers_japanese_animation(adapter: TmdbAdapter, fake_tmdb: F
     assert params["include_adult"] == "false"
 
 
-# --- Import service --------------------------------------------------------------
+# --- Import service
 
 
 def test_import_creates_titles_with_relations(

@@ -53,7 +53,7 @@ class WatchHistoryService:
         entry.last_watched_at = self._clock()
 
         if entry.completed and not was_completed:
-            # Observer: statistics (and later recommendations) react to finished views.
+            # Observer: StatisticsListener bumps the title's watch_count.
             self._events.publish(
                 TitleWatched(user_id=user.id, title_id=_title_id(video), video_asset_id=video.id)
             )

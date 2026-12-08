@@ -51,7 +51,7 @@ class CatalogAdminService:
         # Built lazily: TMDB is only needed for imports and may be unconfigured.
         self._importer_factory = importer_factory
 
-    # --- titles ------------------------------------------------------------------
+    # --- titles
 
     def create_title(self, fields: TitleFields) -> Title:
         title = Title()
@@ -88,7 +88,7 @@ class CatalogAdminService:
         assert title is not None
         return self._details(title.id)
 
-    # --- seasons and episodes ---------------------------------------------------
+    # --- seasons and episodes
 
     def add_season(self, title_id: int, number: int, name: str) -> Season:
         title = self._require_title(title_id)
@@ -118,7 +118,7 @@ class CatalogAdminService:
         episode = self._content.get_episode(episode_id) or _missing("Episode", episode_id)
         self._content.delete(episode)
 
-    # --- internals ------------------------------------------------------------------
+    # --- internals
 
     def _fill(self, title: Title, fields: TitleFields) -> None:
         genres = self._genres.get_many(fields.genre_ids)

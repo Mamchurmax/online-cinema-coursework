@@ -1,4 +1,4 @@
-"""Payment providers — the products created by `PaymentProviderFactory` (factory.py)."""
+"""Payment providers: the products PaymentProviderFactory creates (see factory.py)."""
 
 from abc import ABC, abstractmethod
 from enum import StrEnum

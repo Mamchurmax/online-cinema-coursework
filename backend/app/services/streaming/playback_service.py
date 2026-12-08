@@ -67,7 +67,7 @@ class PlaybackService:
             raise VideoNotFoundError(asset_id)
         return self._stream_source(self._policy(user)).master_playlist(asset)
 
-    # --- internals ------------------------------------------------------------
+    # --- internals
 
     def _start(self, user: User, asset: VideoAsset | None) -> PlaybackSession:
         if asset is None:

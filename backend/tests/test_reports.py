@@ -109,7 +109,7 @@ def chart(result: ReportResult, key: str) -> list[dict]:
     return next(c for c in result.charts if c.key == key).data
 
 
-# --- Template Method ---------------------------------------------------------------
+# --- Template Method
 
 
 class RecordingReport(BaseReport[list[str], int]):
@@ -162,7 +162,7 @@ def test_period_bounds_and_buckets() -> None:
     assert year.label(date(2026, 5, 1)) == "2026-05"
 
 
-# --- reports -----------------------------------------------------------------------
+# --- reports
 
 
 def test_popularity_report_ranks_titles_and_genres(session: Session, world: dict) -> None:
@@ -232,7 +232,7 @@ def test_service_validates_code_and_period(session: Session) -> None:
         service.period(date(2024, 1, 1), date(2026, 1, 1))
 
 
-# --- API ---------------------------------------------------------------------------
+# --- API
 
 
 def login(client: TestClient, email: str) -> dict[str, str]:

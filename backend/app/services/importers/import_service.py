@@ -110,7 +110,7 @@ class CatalogImportService:
             return self.import_movies(ids, report)
         return self.import_series(ids, max_seasons, report)
 
-    # --- internals ------------------------------------------------------------
+    # --- internals
 
     def _import_one(
         self, fetch: Callable[[], TitleData], label: str, report: ImportReport

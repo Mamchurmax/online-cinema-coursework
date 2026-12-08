@@ -55,7 +55,7 @@ class Title(CreatedAtMixin, Base):
     rating: Mapped[Decimal | None] = mapped_column(Numeric(3, 1))
     poster_url: Mapped[str | None] = mapped_column(String(500))
     backdrop_url: Mapped[str | None] = mapped_column(String(500))
-    duration: Mapped[int | None]  # minutes; for series — typical episode length
+    duration: Mapped[int | None]  # minutes (for series: a typical episode)
     # How many times the title was watched to the end (updated by StatisticsListener).
     watch_count: Mapped[int] = mapped_column(default=0, server_default="0")
 

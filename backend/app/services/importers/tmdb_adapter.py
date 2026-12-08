@@ -113,7 +113,7 @@ class TmdbAdapter(CatalogSource):
             pages,
         )
 
-    # --- conversion helpers -------------------------------------------------
+    # --- conversion helpers
 
     @staticmethod
     def _localized_texts(raw: Json, title_key: str) -> tuple[str, str]:

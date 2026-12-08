@@ -162,7 +162,7 @@ def test_strategies_share_one_interface() -> None:
         assert issubclass(strategy, RecommendationStrategy)
 
 
-# --- API -----------------------------------------------------------------------
+# --- API
 
 
 def test_api_recommendations_for_user_and_guest(
