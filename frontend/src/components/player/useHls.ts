@@ -6,7 +6,7 @@ import { tokenStore } from "../../api/client";
 
 export interface QualityLevel {
   index: number; // hls.js level index
-  label: string; // "720p" — taken from the variant URL (…/720p/index.m3u8)
+  label: string; // "720p", taken from the variant URL (.../720p/index.m3u8)
 }
 
 export interface HlsState {

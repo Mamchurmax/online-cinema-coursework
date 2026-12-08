@@ -1,4 +1,4 @@
-/** Reports (Template Method on the backend): every report has the same shape, so one page renders any of them. */
+/** Admin reports. The backend returns every report in the same shape (Template Method), so one page shows them all. */
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import {
@@ -20,7 +20,7 @@ import {
 import { StateMessage } from "../components/StateMessage";
 import { adminApi, type Report, type ReportCell, type ReportChart, type ValueFormat } from "./api";
 
-// Categorical slots, validated for colour-blind separation against the dark surface.
+// Three series colours that colour-blind users can still tell apart on the dark background.
 const SERIES_COLORS = ["#3987e5", "#d95926", "#199e70"];
 const AXIS = { stroke: "var(--border)", tick: { fill: "var(--text-muted)", fontSize: 12 } };
 const TOOLTIP = {
@@ -30,7 +30,7 @@ const TOOLTIP = {
   cursor: { fill: "rgb(255 255 255 / 0.05)" },
 };
 
-// Legend text stays in the text colour; the swatch next to it carries the series identity.
+// Legend labels use the normal text colour; the coloured square next to them is enough.
 const legendText = (value: string) => <span style={{ color: "var(--text-muted)" }}>{value}</span>;
 
 const PRESETS = [7, 30, 90, 365];
