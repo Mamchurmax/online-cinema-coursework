@@ -1723,3 +1723,32 @@ code {
   margin: 0;
   font-size: 0.8rem;
 }
+
+/* Reduce motion: no moving or zooming, fades only where they carry meaning. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+
+  .title-card:hover .poster {
+    transform: none;
+  }
+
+  .bell__panel,
+  .bell__panel:is(:popover-open, .\:popover-open) {
+    translate: none;
+  }
+
+  @starting-style {
+    .bell__panel:is(:popover-open, .\:popover-open) {
+      translate: none;
+    }
+  }
+}
+
