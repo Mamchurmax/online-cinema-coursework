@@ -26,57 +26,100 @@
 
 ## Швидкий старт з нуля
 
-Потрібен [Docker Desktop](https://www.docker.com/products/docker-desktop/). Усі команди виконуються з кореня репозиторію.
+Потрібні [Docker Desktop](https://www.docker.com/products/docker-desktop/) (запущений) і Git. Інше (Python, Node.js,
+PostgreSQL, ffmpeg) встановлювати не треба: усе працює в контейнерах. Команди однакові для PowerShell, Git Bash
+і терміналу Linux/macOS; виконуйте їх у корені репозиторію. Весь запуск займає 10–15 хвилин, більшу частину часу
+забирає перша збірка образів.
 
-1. **Налаштування.** Скопіюйте приклад і заповніть щонайменше `JWT_SECRET_KEY`, `ADMIN_PASSWORD` (від 8 символів) і,
-   для імпорту каталогу, `TMDB_API_TOKEN` (див. [змінні оточення](#змінні-оточення)):
-
-   ```bash
-   cp .env.example .env
-   ```
-
-2. **Запуск стеку.** Під час старту backend сам застосовує міграції (`alembic upgrade head`):
-
-   ```bash
-   docker compose up -d --build
-   ```
-
-3. **Тарифи й адміністратор** (повторний запуск безпечний):
-
-   ```bash
-   docker compose exec backend python -m scripts.seed
-   ```
-
-4. **Каталог з TMDB** — [детальніше](#імпорт-каталогу-з-tmdb):
-
-   ```bash
-   docker compose exec backend python -m scripts.import_tmdb
-   ```
-
-5. **Відео (необов'язково, але без нього плеєр не працює)** — завантажити фільми Blender, перекодувати в HLS
-   і прив'язати до тайтлів, див. [Демо-відео](#демо-відео-hls).
-
-6. Відкрийте **http://localhost:3000**, увійдіть як `ADMIN_EMAIL` / `ADMIN_PASSWORD` — у меню з'явиться «Адмінка».
-
-Адреси:
-
-- **Вебзастосунок: http://localhost:3000** (адмін-панель — http://localhost:3000/admin)
-- API: http://localhost:8000/api/v1/health
-- Swagger UI (усі ендпоінти REST API): http://localhost:8000/docs
-- PostgreSQL: `localhost:5432` (користувач, пароль і база — з `.env`)
-
-Корисні команди:
+**1. Отримайте код.**
 
 ```bash
-docker compose logs -f backend   # логи backend
-docker compose ps                # стан контейнерів
-docker compose down              # зупинити (дані БД зберігаються у volume pgdata)
-docker compose down -v           # зупинити й видалити дані БД
+git clone https://github.com/Mamchurmax/online-cinema-coursework.git
+cd online-cinema-coursework
 ```
 
-База створюється з українською ICU-колацією (`uk-UA`), тому сортування за назвою відповідає українському алфавіту.
-Якщо volume `pgdata` був створений до цієї зміни, пересоздайте його: `docker compose down -v`, `docker compose up -d`,
-а потім повторіть кроки 3–5.
+**2. Створіть `.env`** і заповніть у ньому три рядки **до** першого запуску (контейнер читає `.env` під час створення):
+
+```bash
+cp .env.example .env
+```
+
+| Рядок | Що вписати |
+|---|---|
+| `JWT_SECRET_KEY` | будь-який випадковий рядок щонайменше з 32 символів |
+| `ADMIN_PASSWORD` | пароль адміністратора, щонайменше 8 символів (логін — `ADMIN_EMAIL`, за замовчуванням `admin@cinema.local`) |
+| `TMDB_API_TOKEN` | токен TMDB для імпорту каталогу: надісланий автором разом із роботою або власний ([як отримати](#імпорт-каталогу-з-tmdb)) |
+
+**3. Запустіть систему.** Перша збірка триває 3–5 хвилин; міграції бази застосовуються автоматично.
+
+```bash
+docker compose up -d --build
+```
+
+**4. Створіть тарифи Free / Premium і адміністратора.**
+
+```bash
+docker compose exec backend python -m scripts.seed
+```
+
+**5. Імпортуйте каталог із TMDB** (близько 20 секунд, ~40 фільмів і серіалів, зокрема 4 демо-фільми Blender).
+
+```bash
+docker compose exec backend python -m scripts.import_tmdb
+```
+
+**6. Підготуйте відео й прив'яжіть його до фільмів.** Швидкий варіант за 1–2 хвилини створює хвилинні тестові
+відео для чотирьох демо-фільмів (360p / 720p / 1080p) і рекламний ролик; з ними працює весь функціонал плеєра.
+Справжні фільми Blender можна завантажити пізніше, див. [Демо-відео](#демо-відео-hls).
+
+```bash
+docker compose run --rm backend bash scripts/make_test_videos.sh
+```
+
+```bash
+docker compose exec backend python -m scripts.register_videos
+```
+
+**7. (Необов'язково) Додайте демо-активність**, щоб звіти в адмінці одразу мали дані: 14 тестових глядачів
+(`@demo.local`) з переглядами, «Вибраним» і оплатами за останні два місяці.
+
+```bash
+docker compose exec backend python -m scripts.demo_data
+```
+
+Прибрати її можна командою `docker compose exec backend python -m scripts.demo_data --remove`.
+
+**8. Відкрийте http://localhost:3000.**
+
+- Увійдіть як `ADMIN_EMAIL` / `ADMIN_PASSWORD`: у меню з'явиться «Адмінка» (http://localhost:3000/admin).
+- Щоб побачити тариф Free (реклама перед фільмом, якість до 720p), зареєструйте звичайного користувача й відкрийте
+  Big Buck Bunny, Sintel, Tears of Steel або Elephants Dream (на картці позначка «▶ Онлайн»).
+- Premium (1080p без реклами) оформлюється на сторінці «Тарифи»: оплата імітується, оберіть сценарій `success`.
+- Документація REST API (Swagger): http://localhost:8000/docs.
+
+### Що перевірити після запуску
+
+| Функція | Де |
+|---|---|
+| Каталог, пошук, фільтри за жанром, роком, країною, типом | головна сторінка |
+| Онлайн-перегляд у різній якості, реклама для Free | демо-фільми з позначкою «▶ Онлайн» |
+| Реєстрація, вхід, профіль, «Продовжити перегляд», історія | «Реєстрація», «Історія» |
+| Підписки Free / Premium, оплата (success / pending / failed) | «Тарифи» → «Оформити Premium» |
+| Рекомендації на основі переглядів | рядок «Рекомендовано для вас» на головній |
+| «Вибране» | кнопка «♡ У вибране» на сторінці тайтлу, розділ «Вибране» |
+| Сповіщення | дзвіночок у шапці (після оплати) |
+| Адмін-частина: тайтли, сезони, епізоди, відео, реклама, тарифи, користувачі, платежі | http://localhost:3000/admin |
+| Звіти: популярні фільми й жанри, активність, дохід (графіки, CSV) | «Адмінка» → «Звіти» |
+
+### Корисні команди
+
+```bash
+docker compose ps                # стан контейнерів
+docker compose logs -f backend   # логи backend
+docker compose down              # зупинити (дані БД зберігаються у volume pgdata)
+docker compose up -d             # запустити знову
+docker compose down -v           # зупинити й видалити дані БД (потім знову кроки 3–7)
+```
 
 ### Змінні оточення
 
@@ -108,9 +151,13 @@ docker compose exec backend python -m scripts.seed --admin-email boss@example.co
 
 ### Імпорт каталогу з TMDB
 
-1. Отримайте **API Read Access Token** на https://www.themoviedb.org/settings/api (потрібен безкоштовний акаунт TMDB).
-2. Впишіть його в `.env`: `TMDB_API_TOKEN=...` і пересоздайте backend: `docker compose up -d --force-recreate backend`.
-3. Запустіть імпорт:
+Потрібен **API Read Access Token** TMDB. Якщо токен не надіслано разом із роботою, отримайте власний:
+зареєструйтеся на https://www.themoviedb.org (безкоштовно), у налаштуваннях акаунта відкрийте розділ
+https://www.themoviedb.org/settings/api і скопіюйте **API Read Access Token** (довгий рядок, що починається з `eyJ`).
+Впишіть його в `.env` (`TMDB_API_TOKEN=...`). Якщо система вже запущена, пересоздайте backend:
+`docker compose up -d --force-recreate backend`.
+
+Варіанти імпорту:
 
 ```bash
 docker compose exec backend python -m scripts.import_tmdb                  # демо-фільми Blender + по 1 сторінці популярних фільмів і серіалів
@@ -127,34 +174,42 @@ docker compose exec backend python -m scripts.import_tmdb --anime-movies 1 --ani
 
 ### Демо-відео (HLS)
 
-Для перегляду використовуються відкриті фільми Blender Foundation (ліцензія CC BY):
-Big Buck Bunny, Sintel, Tears of Steel, Elephants Dream. Відео не зберігаються в git: їх
-треба завантажити й перекодувати один раз (~2,7 ГБ, конвертація займає 20–40 хв).
+Відео не зберігаються в git (папка `media/` у `.gitignore`). Є два способи їх отримати.
 
-1. Завантажте файли в `media/source/` з https://download.blender.org:
-   - `peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov.zip` (розпакуйте)
-   - `durian/movies/Sintel.2010.1080p.mkv`
-   - `demo/movies/ToS/tears_of_steel_1080p.mov.zip` (розпакуйте)
-   - `ED/elephantsdream-1024-h264-st-aac.mov`
-2. Перекодуйте в HLS (ffmpeg уже є в образі backend):
+**Тестові відео (швидко).** `scripts/make_test_videos.sh` генерує ffmpeg-ом хвилинну тестову картинку з назвою фільму
+й годинником для кожного з чотирьох демо-фільмів і перекодовує її так само, як справжнє відео. Окремим аргументом
+можна задати тривалість у секундах:
 
 ```bash
-docker compose run --rm backend bash scripts/transcode.sh /media/source/big_buck_bunny_1080p_h264.mov /media/hls/big-buck-bunny
-docker compose run --rm backend bash scripts/transcode.sh /media/source/Sintel.2010.1080p.mkv /media/hls/sintel
-docker compose run --rm backend bash scripts/transcode.sh /media/source/tears_of_steel_1080p.mov /media/hls/tears-of-steel
-docker compose run --rm backend bash scripts/transcode.sh /media/source/elephantsdream-1024-h264-st-aac.mov /media/hls/elephants-dream
-docker compose run --rm backend bash scripts/make_ad.sh /media/hls/ads/demo
+docker compose run --rm backend bash scripts/make_test_videos.sh 120
 ```
 
-3. Прив'яжіть відео до тайтлів (після імпорту каталогу з TMDB):
+**Справжні фільми Blender** (відкриті фільми Blender Foundation, ліцензія CC BY: Big Buck Bunny, Sintel, Tears of
+Steel, Elephants Dream). Скрипт сам завантажує їх із https://download.blender.org у `media/source`, розпаковує
+й перекодовує; це ~2,8 ГБ і 20–40 хвилин. Папки, де вже є відео (зокрема тестове), скрипт пропускає, тому тестові
+треба спершу видалити:
+
+```bash
+docker compose run --rm backend rm -rf /media/hls/big-buck-bunny /media/hls/sintel /media/hls/tears-of-steel /media/hls/elephants-dream
+```
+
+```bash
+docker compose run --rm backend python -m scripts.fetch_blender_movies
+```
 
 ```bash
 docker compose exec backend python -m scripts.register_videos
 ```
 
-`transcode.sh` робить якості 360p / 720p / 1080p (лише ті, що не перевищують оригінал) і
-master-плейлист `master.m3u8`; `make_ad.sh` генерує 10-секундний рекламний ролик.
-Інші перекодовані папки з `media/hls` можна прив'язати до фільмів чи епізодів в адмінці («Відео» / сторінка тайтлу).
+Перерване завантаження можна просто запустити ще раз: уже завантажені файли повторно не качаються.
+
+Обидва варіанти використовують `transcode.sh`: він робить якості 360p / 720p / 1080p (лише ті, що не перевищують
+оригінал) і master-плейлист `master.m3u8`; `make_ad.sh` генерує 10-секундний рекламний ролик. Будь-яке своє відео
+можна перекодувати так само й прив'язати до фільму чи епізоду в адмінці («Відео» / сторінка тайтлу):
+
+```bash
+docker compose run --rm backend bash scripts/transcode.sh /media/source/my-video.mp4 /media/hls/my-video
+```
 
 ## Як користуватися
 
@@ -252,7 +307,8 @@ backend/
     repositories/  доступ до даних
     services/      бізнес-логіка й патерни
   alembic/         міграції
-  scripts/         seed, import_tmdb, register_videos, check_subscriptions, transcode.sh, make_ad.sh
+  scripts/         seed, import_tmdb, register_videos, demo_data, check_subscriptions,
+                   make_test_videos.sh, fetch_blender_movies, transcode.sh, make_ad.sh
   tests/           pytest
 frontend/src/      api/ components/ pages/ hooks/ admin/ (адмінка — окремий lazy-чанк)
 media/             вихідні відео й HLS (не в git)
@@ -278,7 +334,7 @@ uvicorn app.main:app --reload
 
 ### Тести
 
-Тести використовують SQLite у пам'яті, не потребують PostgreSQL і не читають `.env` (162 тести):
+Тести використовують SQLite у пам'яті, не потребують PostgreSQL і не читають `.env` (164 тести):
 
 ```bash
 cd backend
@@ -300,13 +356,16 @@ npm run build        # перевірка типів і production-збірка
 
 | Симптом | Рішення |
 |---|---|
-| `docker: command not found` у терміналі Windows | додайте до PATH `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` або запустіть Docker Desktop |
+| `docker: command not found` | встановіть і запустіть Docker Desktop; на Windows за потреби додайте до PATH `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` |
+| `failed to connect to the docker API` / `daemon is not running` | Docker Desktop не запущений: запустіть його й дочекайтеся статусу «Engine running» |
+| `port is already allocated` під час запуску | порт 3000, 8000 або 5432 зайнятий іншою програмою: змініть `FRONTEND_PORT`, `BACKEND_PORT` чи `POSTGRES_PORT` у `.env` і запустіть знову |
+| каталог порожній | не виконано крок 5 (імпорт із TMDB) або в `.env` немає `TMDB_API_TOKEN` |
 | backend не бачить нового значення з `.env` | `docker compose up -d --force-recreate backend` |
 | імпорт TMDB пише, що токена немає | перевірте `TMDB_API_TOKEN` у `.env` і пересоздайте backend |
-| плеєр каже, що відео немає | перекодуйте відео й запустіть `scripts.register_videos` (або прив'яжіть в адмінці) |
+| «Онлайн-перегляд цього тайтлу поки недоступний» / немає позначки «▶ Онлайн» | виконайте крок 6: `make_test_videos.sh`, потім `scripts.register_videos` (після імпорту каталогу) |
+| звіти в адмінці порожні | на новій базі ще немає переглядів і оплат: виконайте крок 7 (`scripts.demo_data`) або поклацайте сайт самі |
 | немає пункту «Адмінка» | увійдіть як адміністратор; створіть його через `scripts.seed` з `ADMIN_PASSWORD` |
 | забули пароль адміністратора | змініть `ADMIN_PASSWORD` у `.env`, пересоздайте backend і запустіть `scripts.seed` ще раз |
-| неправильне сортування кирилиці | volume БД створено до ICU-колації: `docker compose down -v` і кроки швидкого старту заново |
 
 ## Відомі обмеження
 
