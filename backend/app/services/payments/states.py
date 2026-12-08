@@ -1,19 +1,16 @@
-"""Pattern: State (GoF) — the life cycle of a payment.
+"""Payment life cycle (State).
 
-- Context:         `PaymentContext` — wraps a `Payment` and delegates transitions to
-                   its current state object.
-- State:           `PaymentState` — declares the transitions `succeed()` and `fail()`.
-- Concrete states: `PendingState`    — may become succeeded or failed;
-                   `SucceededState`  — final: money received, cannot fail any more;
-                   `FailedState`     — final: a new payment must be created.
+PaymentContext wraps a Payment and hands transitions to its current state.
+PaymentState declares succeed() and fail(); by default both are forbidden.
+PendingState may go either way, SucceededState and FailedState are final.
 
-Instead of `if payment.status == ...` scattered over the code, each state knows
-which transitions are allowed. A forbidden one (e.g. failing a paid payment after
-a late bank response) raises `InvalidPaymentTransitionError`.
+This keeps `if payment.status == ...` checks out of the services. A forbidden
+transition, e.g. a late bank response trying to fail an already paid payment,
+raises InvalidPaymentTransitionError.
 
-    pending ──succeed()──> succeeded
-       │
-       └────fail()───────> failed
+    pending --succeed()--> succeeded
+       |
+       +-----fail()------> failed
 """
 
 from abc import ABC, abstractmethod

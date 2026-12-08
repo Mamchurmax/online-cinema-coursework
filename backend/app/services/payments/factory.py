@@ -1,14 +1,13 @@
-"""Pattern: Factory Method (GoF) — creating the payment provider.
+"""Creating the payment provider (Factory Method).
 
-- Creator:           `PaymentProviderFactory` — declares the factory method
-                     `create_provider()` and uses its result in `provider()`.
-- Concrete creator:  `MockPaymentProviderFactory` — creates `MockPaymentProvider`.
-- Product:           `PaymentProvider` (providers.py) and its concrete products.
+PaymentProviderFactory is the creator: create_provider() is the factory method and
+provider() uses it. MockPaymentProviderFactory is the concrete creator that makes
+MockPaymentProvider. The products are in providers.py.
 
-`PaymentService` works with whatever provider the factory returns, so a real
-provider (e.g. LiqPay or Stripe) is added as one more product + creator and a line
-in `FACTORIES`; the service, API and states stay unchanged. The provider is chosen
-by the PAYMENT_PROVIDER setting.
+PaymentService uses whatever provider the factory returns. A real gateway
+(LiqPay, Stripe) would be one more provider, one more factory and a line in
+FACTORIES; the service, the API and the states don't change. Which provider is
+used comes from the PAYMENT_PROVIDER setting.
 """
 
 from abc import ABC, abstractmethod

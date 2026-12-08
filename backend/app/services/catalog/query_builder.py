@@ -1,15 +1,12 @@
-"""Pattern: Builder (GoF).
+"""Catalog search query (Builder).
 
-- Builder:  `CatalogQueryBuilder` — assembles a catalog search step by step
-  (text, type, genres, countries, years, rating, sorting, pagination).
-  Every step is optional and may be called in any order.
-- Product:  `CatalogQuery` — ready-to-run SQL statements for one page of results
-  and for the total count.
-- Director: `CatalogService.search()` — decides which steps to call based on the
-  filters received from the API.
+CatalogQueryBuilder is the builder: every filter (text, type, genres, countries,
+years, rating, sorting, page) is a separate optional step. CatalogQuery is the
+product: the page query plus the count query. CatalogService.search() plays the
+director and calls the steps it has values for.
 
-Without the builder, one function would need a dozen optional parameters and a
-tangle of `if`s; with it, each filter is a small, independently testable step.
+One function with a dozen optional arguments would turn into a pile of ifs;
+small steps are easier to read and test one by one.
 """
 
 from dataclasses import dataclass

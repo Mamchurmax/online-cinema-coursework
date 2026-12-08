@@ -1,10 +1,8 @@
-"""Application configuration.
+"""Application settings (Singleton).
 
-Pattern: Singleton (GoF).
-`Settings` holds the whole application configuration. Exactly one instance
-exists per process: it is created lazily by `Settings.instance()` and reused
-by every layer (API, services, repositories). FastAPI code receives it through
-the `get_settings` dependency, so tests can override it.
+Settings are read from the environment / .env once. `Settings.instance()` creates
+the object on first use and then always returns the same one; FastAPI gets it via
+`get_settings`, which tests can override.
 """
 
 from pathlib import Path

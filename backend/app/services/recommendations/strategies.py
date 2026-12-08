@@ -1,16 +1,13 @@
-"""Pattern: Strategy (GoF) — how recommendations are chosen.
+"""Recommendation algorithms (Strategy).
 
-- Strategy:            `RecommendationStrategy` — `recommend(profile, limit)` returns scored titles.
-- Concrete strategies:
-    `GenreBasedStrategy` — titles of the genres the user watches and saves most;
-    `PopularityStrategy` — what is watched to the end most often on the site;
-    `HybridStrategy`     — mixes the results of other strategies with weights
-                           (by default 70% personal genres + 30% popularity).
-- Context:             `RecommendationService` — builds the user's profile, picks the
-                       strategy (the client may ask for one) and returns the result.
-
-All strategies share one interface, so the service and the API do not change when
-a new algorithm (e.g. "similar users") is added.
+RecommendationStrategy is the strategy: recommend(profile, limit) returns scored
+titles. The concrete ones:
+    GenreBasedStrategy  best titles of the genres the user watches and saves most;
+    PopularityStrategy  what people finish most often on the site;
+    HybridStrategy      a weighted mix of other strategies (70% genres + 30% popular).
+RecommendationService is the context: it builds the profile and runs the strategy
+the client asked for. A new algorithm ("similar users", for example) doesn't touch
+the service or the API.
 """
 
 from abc import ABC, abstractmethod

@@ -1,13 +1,12 @@
-"""Pattern: Adapter (GoF).
+"""TMDB adapter (Adapter).
 
-- Target:  `CatalogSource` — the interface the import service expects.
-- Adaptee: `TmdbClient` — returns raw TMDB JSON with its own field names
-  (`overview`, `vote_average`, `first_air_date`, `iso_3166_1`, image paths, ...).
-- Adapter: `TmdbAdapter` — implements `CatalogSource` by calling `TmdbClient`
-  and converting its responses into domain dataclasses (`TitleData`, ...).
+The import service expects a CatalogSource (the target). TmdbClient (the adaptee)
+returns raw TMDB JSON with its own field names: overview, vote_average,
+first_air_date, iso_3166_1, relative image paths and so on. TmdbAdapter implements
+CatalogSource on top of the client and turns the JSON into TitleData.
 
-Thanks to the adapter, the rest of the system knows nothing about TMDB; another
-metadata provider can be added by writing one more adapter.
+Nothing outside this package knows about TMDB, so another metadata source would
+just be another adapter.
 """
 
 import logging

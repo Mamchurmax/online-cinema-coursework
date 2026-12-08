@@ -1,17 +1,16 @@
-"""Pattern: Observer (GoF) — publish/subscribe for domain events.
+"""Domain events (Observer).
 
-- Subject:   `EventBus` — keeps the list of observers per event type and notifies them.
-- Observers: listeners in `listeners.py` (statistics, notifications, subscription
-             activation). Each one reacts to the events it subscribed to.
+EventBus is the subject: it keeps a list of listeners per event type and calls
+them on publish(). The observers live in listeners.py (statistics, notifications,
+subscription activation).
 
-Publishers (`WatchHistoryService`, `PaymentService`, ...) only call `publish()`;
-they do not know who listens. Adding a reaction to an event — e.g. an e-mail on a
-successful payment — means writing one listener and subscribing it in `setup.py`,
-without touching the publisher (Open/Closed principle).
+Publishers such as WatchHistoryService and PaymentService just call publish() and
+don't know who is listening. A new reaction, say an e-mail after a payment, is a
+new listener subscribed in setup.py; the publisher stays as it is.
 
-Listeners run synchronously in the same database transaction as the publisher,
-so a failure in a listener rolls the whole operation back instead of leaving
-half-applied changes (e.g. a paid payment without a subscription).
+Listeners run synchronously inside the publisher's transaction. If one fails, the
+whole operation is rolled back, so we never end up with a paid payment and no
+subscription.
 """
 
 import logging

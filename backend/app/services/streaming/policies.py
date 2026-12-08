@@ -1,13 +1,10 @@
-"""Pattern: Strategy (GoF) — playback rules of a subscription plan.
+"""Playback rules of a plan (Strategy).
 
-- Strategy:          `PlaybackPolicy` — what a viewer may watch and whether an ad is shown.
-- Concrete strategies:
-    `FreePolicy`    — ad-supported plans: qualities up to the plan limit (720p for Free)
-                      and a pre-roll ad before the video;
-    `PremiumPolicy` — ad-free plans: qualities up to the plan limit (1080p), no ads.
-- Context:           `StreamAccessProxy` / `PlaybackService` — they ask the policy and never
-                     check the plan code themselves, so a new plan (e.g. "Family") means one
-                     new class plus a line in `policy_for_plan`, not edits all over the code.
+PlaybackPolicy is the strategy: which qualities a viewer may stream and whether
+an ad goes first. FreePolicy (ads, up to the plan limit, 720p for Free) and
+PremiumPolicy (no ads, up to 1080p) are the concrete strategies. PlaybackService
+and StreamAccessProxy only talk to the policy and never look at the plan code,
+so a new plan is one more class and one line in policy_for_plan.
 """
 
 from abc import ABC, abstractmethod

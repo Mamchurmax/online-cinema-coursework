@@ -1,18 +1,16 @@
-"""Pattern: Proxy (GoF) — controlled access to HLS master playlists.
+"""Access to HLS master playlists (Proxy).
 
-- Subject:      `StreamSource` — "give me the master playlist of this video".
-- Real subject: `HlsFileStreamSource` — reads `master.m3u8` from disk and makes the
-                variant links absolute (`/media/hls/<video>/<quality>/index.m3u8`).
-- Proxy:        `StreamAccessProxy` — same interface; before touching the real source it
-                asks the plan's `PlaybackPolicy` (Strategy) which qualities are allowed,
-                refuses if none are, and removes the forbidden variants from the playlist.
-                The player cannot even see a 1080p variant on the Free plan.
+StreamSource is the subject: "give me the master playlist of this video".
+HlsFileStreamSource is the real subject: it reads master.m3u8 from disk and makes
+the variant links absolute (/media/hls/<video>/<quality>/index.m3u8).
+StreamAccessProxy has the same interface. Before going to the real source it asks
+the plan's PlaybackPolicy which qualities are allowed, refuses if none are and
+cuts the rest out of the playlist, so on Free the player never sees 1080p.
 
-The client code (`PlaybackService`) works with `StreamSource` and does not know whether
-it talks to the proxy or to the file reader.
+PlaybackService works with StreamSource and doesn't care which one it got.
 
-Note: variant playlists and segments stay static files under /media/hls; the proxy
-protects the entry point that a player uses to discover them.
+Variant playlists and segments are still plain static files under /media/hls;
+the proxy guards the master playlist the player starts from.
 """
 
 from abc import ABC, abstractmethod

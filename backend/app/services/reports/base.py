@@ -1,17 +1,16 @@
-"""Pattern: Template Method (GoF) — every report is built in the same three steps.
+"""Admin reports (Template Method).
 
-- Abstract class:   `BaseReport` — `build(period)` is the template method; it fixes the
-                    algorithm `collect → aggregate → format` and wraps the outcome into
-                    a `ReportResult` (code, title, period, time of generation, notes).
-- Primitive steps (abstract, every report implements them):
-    `collect(period)`         — fetch raw rows for the period from `ReportRepository`;
-    `aggregate(raw, period)`  — group and count them (per day, title, genre, plan...);
-    `format(data, period)`    — turn the numbers into metrics, charts and a table.
-- Hook (optional):  `notes(data)` — remarks shown under the report; empty by default.
-- Concrete classes: `PopularityReport`, `ActivityReport`, `RevenueReport`.
+BaseReport.build(period) is the template method. It always runs the same steps
+and wraps the outcome in a ReportResult:
+    collect(period)        raw rows for the period from ReportRepository;
+    aggregate(raw, period) group and count them (per day, title, genre, plan);
+    format(data, period)   metrics, charts and a table for the UI.
+The three steps are abstract. notes(data) is a hook: remarks under the report,
+empty unless a report overrides it. PopularityReport, ActivityReport and
+RevenueReport only fill in the steps.
 
-The order of the steps and the shape of the result never change, so the API and the
-admin UI work with any report; a new report only fills in the three steps.
+Because the order and the result shape never change, the API and the admin page
+handle any report the same way.
 """
 
 from abc import ABC, abstractmethod
