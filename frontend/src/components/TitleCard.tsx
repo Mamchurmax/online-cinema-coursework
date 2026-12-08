@@ -1,6 +1,7 @@
 import { Link, useViewTransitionState } from "react-router";
 
 import type { TitleListItem } from "../api/types";
+import { usePrefetchTitle } from "../hooks/useCatalog";
 import { formatRating, TITLE_TYPE_LABEL } from "../utils/format";
 import { Poster } from "./Poster";
 
@@ -21,11 +22,19 @@ export function TitleCard({ title, source = "catalog", eager }: TitleCardProps) 
   const to = `/titles/${title.id}`;
   const cardKey = `${source}:${title.id}`;
   const transitioning = useViewTransitionState(to);
+  const prefetch = usePrefetchTitle();
   const rating = formatRating(title.rating);
   const genres = title.genres.slice(0, 2).map((g) => g.name).join(", ");
 
   return (
-    <Link to={to} viewTransition className="title-card" onClick={() => (lastClickedCard = cardKey)}>
+    <Link
+      to={to}
+      viewTransition
+      className="title-card"
+      onPointerEnter={() => prefetch(title.id)}
+      onFocus={() => prefetch(title.id)}
+      onClick={() => (lastClickedCard = cardKey)}
+    >
       <div className="title-card__poster">
         <Poster
           src={title.poster_url}

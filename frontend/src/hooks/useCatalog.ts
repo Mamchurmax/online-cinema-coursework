@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { catalogApi } from "../api/catalog";
 import type { CatalogFilters } from "../api/types";
@@ -12,12 +12,23 @@ export function useTitles(filters: CatalogFilters) {
   });
 }
 
-export function useTitle(id: number) {
-  return useQuery({
+const titleQuery = (id: number) =>
+  queryOptions({
     queryKey: ["title", id],
     queryFn: ({ signal }) => catalogApi.getTitle(id, signal),
-    enabled: Number.isInteger(id) && id > 0,
   });
+
+export function useTitle(id: number) {
+  return useQuery({ ...titleQuery(id), enabled: Number.isInteger(id) && id > 0 });
+}
+
+/**
+ * Starts loading a title before the click lands (on hover or focus). The title page can
+ * then render its poster at once, which the page transition needs to move the poster.
+ */
+export function usePrefetchTitle() {
+  const queryClient = useQueryClient();
+  return (id: number) => void queryClient.prefetchQuery({ ...titleQuery(id), staleTime: 60_000 });
 }
 
 /** Filter options change rarely, so they stay cached for the whole session. */
