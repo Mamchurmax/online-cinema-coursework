@@ -11,8 +11,14 @@
   --warn: #f5b84a;
   --radius: 10px;
   --container: 1200px;
+  /* Scrollbar thumb: at least 3:1 against both --bg and --surface. The track is left
+     transparent so each scroll area shows its own background. */
+  --scrollbar-thumb: #6b7385;
+  --scrollbar-track: transparent;
 
   color-scheme: dark;
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
   color: var(--text);
