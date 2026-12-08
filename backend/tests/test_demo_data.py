@@ -57,3 +57,18 @@ def test_demo_data_is_added_once_and_removed_completely(session: Session) -> Non
     for model in (WatchHistory, Favorite, Payment, Subscription):
         assert count(session, model) == 0
     assert [t.watch_count for t in session.scalars(select(Title))] == [5, 5, 5]
+
+
+def test_demo_data_works_with_short_test_videos(session: Session) -> None:
+    # scripts/make_test_videos.sh makes one-minute videos.
+    title = Title(type=TitleType.MOVIE, title="Test film")
+    session.add_all([title, Plan(code="premium", name="Premium", price=Decimal(149), period_days=30,
+                                 max_quality="1080p", has_ads=False)])
+    session.flush()
+    session.add(VideoAsset(title_id=title.id, hls_path="t.m3u8", qualities=["360p"], duration_sec=60))
+    session.commit()
+
+    demo_data.add(session, NOW)
+
+    progress = session.scalars(select(WatchHistory.progress_sec)).all()
+    assert progress and all(0 < p <= 60 for p in progress)

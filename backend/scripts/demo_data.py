@@ -83,7 +83,8 @@ def add(db: Session, now: datetime) -> None:
         watched = sorted(videos, key=lambda v: rng.random() ** (1 / weights[v.id]))[-count:]
         for video in watched:
             done = rng.random() < 0.55
-            progress = video.duration_sec if done else rng.randint(60, int(video.duration_sec * 0.8))
+            stopped_at = max(1, int(video.duration_sec * 0.8))  # an unfinished view stops before 80%
+            progress = video.duration_sec if done else rng.randint(min(60, stopped_at), stopped_at)
             moment = joined + (now - joined) * rng.random()
             db.add(WatchHistory(user_id=user.id, video_asset_id=video.id, progress_sec=progress,
                                 completed=done, last_watched_at=moment))
