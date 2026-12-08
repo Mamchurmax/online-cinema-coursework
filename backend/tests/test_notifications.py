@@ -23,10 +23,10 @@ from app.services.notifications.notification_service import NotificationService
 
 def register(client: TestClient, email: str) -> dict[str, str]:
     client.post("/api/v1/auth/register",
-                json={"email": email, "password": "notify-pass-1", "display_name": "N"})  # fmt: skip
+                json={"email": email, "password": "notify-pass-1", "display_name": "N"})
     token = client.post("/api/v1/auth/login",
                         data={"username": email, "password": "notify-pass-1"}
-                        ).json()["access_token"]  # fmt: skip
+                        ).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -50,9 +50,9 @@ def test_billing_events_become_notifications(session: Session) -> None:
     bus.publish(PaymentSucceeded(payment_id=1, user_id=user.id, plan_id=2, amount=Decimal("149")))
     bus.publish(PaymentFailed(payment_id=2, user_id=user.id, plan_id=2))
     bus.publish(SubscriptionActivated(subscription_id=1, user_id=user.id, plan_name="Premium",
-                                      expires_at=expires))  # fmt: skip
+                                      expires_at=expires))
     bus.publish(SubscriptionExpiring(subscription_id=1, user_id=user.id, plan_name="Premium",
-                                     expires_at=expires, days_left=1))  # fmt: skip
+                                     expires_at=expires, days_left=1))
     session.commit()
 
     rows = session.scalars(select(Notification).order_by(Notification.id)).all()
@@ -64,7 +64,7 @@ def test_billing_events_become_notifications(session: Session) -> None:
         (NotificationType.SUBSCRIPTION_EXPIRING,
          "Підписка Premium закінчується завтра (12.01.2027). "
          "Продовжте її, щоб дивитися без реклами."),
-    ]  # fmt: skip
+    ]
     assert not any(n.is_read for n in rows)
 
 
@@ -76,7 +76,7 @@ def test_bell_api_lists_counts_and_marks_read(client: TestClient, session: Sessi
     for payment_id in (1, 2, 3):
         bus.publish(PaymentFailed(payment_id=payment_id, user_id=me, plan_id=1))
     bus.publish(PaymentFailed(payment_id=9, user_id=user_id(session, "other@example.com"),
-                              plan_id=1))  # fmt: skip
+                              plan_id=1))
     session.commit()
 
     body = client.get("/api/v1/me/notifications", headers=headers).json()
@@ -84,14 +84,14 @@ def test_bell_api_lists_counts_and_marks_read(client: TestClient, session: Sessi
     newest_id = body["items"][0]["id"]
 
     marked = client.post("/api/v1/me/notifications/read", json={"ids": [newest_id]},
-                         headers=headers)  # fmt: skip
+                         headers=headers)
     assert marked.json() == {"unread_count": 2}
     unread = client.get("/api/v1/me/notifications", params={"unread_only": True},
-                        headers=headers).json()  # fmt: skip
+                        headers=headers).json()
     assert newest_id not in [n["id"] for n in unread["items"]]
 
     assert client.post("/api/v1/me/notifications/read", json={},
-                       headers=headers).json() == {"unread_count": 0}  # fmt: skip
+                       headers=headers).json() == {"unread_count": 0}
     # Another user's notifications are neither visible nor marked.
     assert client.get("/api/v1/me/notifications", headers=other).json()["unread_count"] == 1
 
@@ -101,7 +101,7 @@ def test_cannot_mark_someone_elses_notification(client: TestClient, session: Ses
     register(client, "bob@example.com")
     bus = build_event_bus(session)
     bus.publish(PaymentFailed(payment_id=1, user_id=user_id(session, "bob@example.com"),
-                              plan_id=1))  # fmt: skip
+                              plan_id=1))
     session.commit()
     bob_notification = session.scalars(select(Notification.id)).one()
 

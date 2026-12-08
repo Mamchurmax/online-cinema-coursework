@@ -41,10 +41,10 @@ COMPLETED_SHARE = 0.9
 NAMES = [
     "Олена", "Андрій", "Марія", "Тарас", "Ірина", "Богдан", "Софія", "Дмитро",
     "Наталія", "Остап", "Юлія", "Максим", "Христина", "Василь",
-]  # fmt: skip
+]
 
 
-def is_demo():  # noqa: ANN201
+def is_demo():
     return User.email.endswith(DOMAIN)
 
 
@@ -74,7 +74,7 @@ def add(db: Session, now: datetime) -> None:
     for i, name in enumerate(NAMES):
         joined = now - timedelta(days=rng.randint(1, DAYS), hours=rng.randint(0, 23))
         user = User(email=f"viewer{i + 1:02d}{DOMAIN}", password_hash="!demo",
-                    display_name=name, created_at=joined)  # fmt: skip
+                    display_name=name, created_at=joined)
         db.add(user)
         db.flush()
 
@@ -86,7 +86,7 @@ def add(db: Session, now: datetime) -> None:
             progress = video.duration_sec if done else rng.randint(60, int(video.duration_sec * 0.8))
             moment = joined + (now - joined) * rng.random()
             db.add(WatchHistory(user_id=user.id, video_asset_id=video.id, progress_sec=progress,
-                                completed=done, last_watched_at=moment))  # fmt: skip
+                                completed=done, last_watched_at=moment))
             if done:
                 completed_per_title[video.title_id] = completed_per_title.get(video.title_id, 0) + 1
 
@@ -98,14 +98,14 @@ def add(db: Session, now: datetime) -> None:
 
     for title_id, count in completed_per_title.items():
         db.execute(update(Title).where(Title.id == title_id)
-                   .values(watch_count=Title.watch_count + count))  # fmt: skip
+                   .values(watch_count=Title.watch_count + count))
     db.commit()
     total = db.scalar(select(func.count(User.id)).where(is_demo()))
     print(f"Added {total} demo viewers ({DOMAIN}) with history, favorites and payments.")
 
 
 def add_payments(db: Session, user: User, plan: Plan, joined: datetime, now: datetime,
-                 rng: random.Random) -> None:  # fmt: skip
+                 rng: random.Random) -> None:
     moment = joined + timedelta(hours=rng.randint(1, 72))
     if moment >= now:
         moment = now - timedelta(minutes=5)
@@ -124,16 +124,16 @@ def add_payments(db: Session, user: User, plan: Plan, joined: datetime, now: dat
     expires = moment + timedelta(days=plan.period_days)
     status = SubscriptionStatus.ACTIVE if expires > now else SubscriptionStatus.EXPIRED
     db.add(Subscription(user_id=user.id, plan_id=plan.id, status=status, started_at=moment,
-                        expires_at=expires))  # fmt: skip
+                        expires_at=expires))
     db.add(Notification(user_id=user.id, type=NotificationType.SUBSCRIPTION_ACTIVATED,
                         message=f"Підписку «{plan.name}» активовано до {expires:%d.%m.%Y}.",
-                        created_at=moment))  # fmt: skip
+                        created_at=moment))
 
 
 def payment(user: User, plan: Plan, scenario: PaymentScenario, status: PaymentStatus,
-            moment: datetime) -> Payment:  # fmt: skip
+            moment: datetime) -> Payment:
     return Payment(user_id=user.id, plan_id=plan.id, amount=Decimal(plan.price), provider="mock",
-                   scenario=scenario, status=status, created_at=moment, updated_at=moment)  # fmt: skip
+                   scenario=scenario, status=status, created_at=moment, updated_at=moment)
 
 
 def remove(db: Session) -> None:
@@ -145,17 +145,17 @@ def remove(db: Session) -> None:
         .where(WatchHistory.user_id.in_(demo_ids), WatchHistory.completed,
                VideoAsset.title_id.is_not(None))
         .group_by(VideoAsset.title_id)
-    ).all()  # fmt: skip
+    ).all()
     for title_id, count in finished:
         db.execute(update(Title).where(Title.id == title_id)
                    .values(watch_count=case((Title.watch_count > count, Title.watch_count - count),
-                                            else_=0)))  # fmt: skip
+                                            else_=0)))
     # Payments have no ON DELETE CASCADE (they are kept for reports), so they go first.
     payments = db.execute(delete(Payment).where(Payment.user_id.in_(demo_ids))).rowcount
     users = db.execute(delete(User).where(is_demo())).rowcount
     db.commit()
     print(f"Removed {users} demo viewers and {payments} payments "
-          "(history, favorites, subscriptions and notifications are removed with them).")  # fmt: skip
+          "(history, favorites, subscriptions and notifications are removed with them).")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -94,7 +94,7 @@ class MediaLibraryService:
         if title.type is not TitleType.MOVIE:
             raise NotAMovieError(title_id)
         return self._attach(self._videos.get_for_title(title.id) or VideoAsset(title_id=title.id),
-                            stream_dir)  # fmt: skip
+                            stream_dir)
 
     def attach_to_episode(self, episode_id: int, stream_dir: str) -> VideoAsset:
         if self._content is None or self._content.get_episode(episode_id) is None:
@@ -123,7 +123,7 @@ class MediaLibraryService:
             raise TitleNotFoundError(f"No title with tmdb_id={tmdb_id}; import it first")
 
         return self._attach(self._videos.get_for_title(title.id) or VideoAsset(title_id=title.id),
-                            stream_dir)  # fmt: skip
+                            stream_dir)
 
     def list_videos(self) -> Sequence[VideoAsset]:
         return self._videos.list_all()

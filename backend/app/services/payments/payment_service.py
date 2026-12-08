@@ -82,13 +82,13 @@ class PaymentService:
                 self._events.publish(
                     PaymentSucceeded(payment_id=payment.id, user_id=payment.user_id,
                                      plan_id=payment.plan_id, amount=payment.amount)
-                )  # fmt: skip
+                )
             elif result is ChargeResult.FAILED:
                 context.fail()
                 self._events.publish(
                     PaymentFailed(payment_id=payment.id, user_id=payment.user_id,
                                   plan_id=payment.plan_id)
-                )  # fmt: skip
+                )
             self._payments.commit()
         except Exception:
             self._payments.rollback()

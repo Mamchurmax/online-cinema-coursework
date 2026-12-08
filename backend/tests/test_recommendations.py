@@ -38,7 +38,7 @@ def world(session: Session) -> dict:
     """Two genres, a few titles, a viewer who loves animation."""
     anim, drama, horror = Genre(name="Мультфільм"), Genre(name="Драма"), Genre(name="Жахи")
 
-    def title(name, genres, rating, views=0, kind=TitleType.MOVIE):  # noqa: ANN001, ANN202
+    def title(name, genres, rating, views=0, kind=TitleType.MOVIE):
         return Title(type=kind, title=name, genres=genres, rating=Decimal(rating), watch_count=views)
 
     t = {
@@ -50,14 +50,14 @@ def world(session: Session) -> dict:
         "saved": title("Твоє ім'я", [anim, drama], "8.5"),
         "series": Title(type=TitleType.SERIES, title="Аркейн", genres=[anim], rating=Decimal("8.8"),
                         seasons=[Season(number=1, name="С1", episodes=[Episode(number=1, name="Е1")])]),
-    }  # fmt: skip
+    }
     viewer = User(email="fan@example.com", password_hash="x", display_name="Fan")
     session.add_all([*t.values(), viewer])
     session.flush()
     movie_video = VideoAsset(title_id=t["watched_anim"].id, hls_path="b.m3u8", qualities=["720p"],
-                             duration_sec=100)  # fmt: skip
+                             duration_sec=100)
     episode_video = VideoAsset(episode_id=t["series"].seasons[0].episodes[0].id, hls_path="e.m3u8",
-                               qualities=["720p"], duration_sec=100)  # fmt: skip
+                               qualities=["720p"], duration_sec=100)
     session.add_all([movie_video, episode_video])
     session.flush()
     session.add_all([
@@ -66,7 +66,7 @@ def world(session: Session) -> dict:
         WatchHistory(user_id=viewer.id, video_asset_id=episode_video.id, progress_sec=30,
                      completed=False),
         Favorite(user_id=viewer.id, title_id=t["saved"].id),
-    ])  # fmt: skip
+    ])
     session.commit()
     return {"titles": t, "viewer": viewer, "genres": {"anim": anim, "drama": drama}}
 
@@ -169,16 +169,16 @@ def test_api_recommendations_for_user_and_guest(
     client: TestClient, session: Session, world: dict
 ) -> None:
     client.post("/api/v1/auth/register",
-                json={"email": "api@example.com", "password": "rec-pass-123", "display_name": "A"})  # fmt: skip
+                json={"email": "api@example.com", "password": "rec-pass-123", "display_name": "A"})
     token = client.post("/api/v1/auth/login",
                         data={"username": "api@example.com", "password": "rec-pass-123"}
-                        ).json()["access_token"]  # fmt: skip
+                        ).json()["access_token"]
     user = session.scalars(select(User).where(User.email == "api@example.com")).one()
     session.add(Favorite(user_id=user.id, title_id=world["titles"]["anim_good"].id))
     session.commit()
 
     personal = client.get("/api/v1/recommendations", params={"strategy": "genre"},
-                          headers={"Authorization": f"Bearer {token}"}).json()  # fmt: skip
+                          headers={"Authorization": f"Bearer {token}"}).json()
     guest = client.get("/api/v1/recommendations", params={"strategy": "genre", "limit": 2}).json()
 
     assert personal[0]["title"]["genres"][0]["name"] == "Мультфільм"

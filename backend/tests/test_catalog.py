@@ -35,7 +35,7 @@ def catalog(session: Session) -> dict[str, Title]:
                 Episode(number=2, name="Друга"), Episode(number=1, name="Перша"),
             ])],
         ),
-    }  # fmt: skip
+    }
     session.add_all(titles.values())
     session.commit()
     return titles
@@ -183,7 +183,7 @@ def test_titles_report_whether_a_video_is_available(
     client: TestClient, session: Session, catalog
 ) -> None:
     session.add(VideoAsset(title_id=catalog["matrix"].id, hls_path="matrix/master.m3u8",
-                           qualities=["720p"], duration_sec=60))  # fmt: skip
+                           qualities=["720p"], duration_sec=60))
     session.commit()
 
     items = client.get("/api/v1/catalog/titles", params={"page_size": 100}).json()["items"]

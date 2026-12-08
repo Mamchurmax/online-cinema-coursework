@@ -93,7 +93,7 @@ def test_unknown_provider_is_rejected() -> None:
         (PaymentScenario.FAILED, ChargeResult.FAILED),
     ],
 )
-def test_mock_provider_follows_the_chosen_scenario(scenario, result) -> None:  # noqa: ANN001
+def test_mock_provider_follows_the_chosen_scenario(scenario, result) -> None:
     provider = MockPaymentProvider()
 
     assert provider.charge(Payment(scenario=scenario)) is result
@@ -111,21 +111,21 @@ def plans(session: Session) -> None:
 
 def login(client: TestClient, email: str) -> dict[str, str]:
     client.post("/api/v1/auth/register",
-                json={"email": email, "password": "payer-pass-1", "display_name": "P"})  # fmt: skip
+                json={"email": email, "password": "payer-pass-1", "display_name": "P"})
     token = client.post("/api/v1/auth/login", data={"username": email, "password": "payer-pass-1"}
-                        ).json()["access_token"]  # fmt: skip
+                        ).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 
 def pay(client: TestClient, headers: dict, scenario: str, plan: str = "premium"):
     return client.post("/api/v1/payments", json={"plan_code": plan, "scenario": scenario},
-                       headers=headers)  # fmt: skip
+                       headers=headers)
 
 
 def notification_types(session: Session, email: str) -> list[NotificationType]:
     user_id = session.scalars(select(User.id).where(User.email == email)).one()
     rows = session.scalars(select(Notification).where(Notification.user_id == user_id)
-                           .order_by(Notification.id))  # fmt: skip
+                           .order_by(Notification.id))
     return [n.type for n in rows]
 
 
@@ -171,12 +171,12 @@ def test_pending_payment_waits_for_the_bank(
     assert notification_types(session, "wait@example.com") == []
 
     approved = client.post(f"/api/v1/payments/{pending['id']}/bank-response",
-                           json={"approved": True}, headers=headers)  # fmt: skip
+                           json={"approved": True}, headers=headers)
     assert approved.json()["status"] == "succeeded"
     assert client.get("/api/v1/me/subscription", headers=headers).json()["plan"]["code"] == "premium"
 
     again = client.post(f"/api/v1/payments/{pending['id']}/bank-response",
-                        json={"approved": False}, headers=headers)  # fmt: skip
+                        json={"approved": False}, headers=headers)
     assert again.status_code == 409  # State: a succeeded payment cannot fail any more
 
 
@@ -205,9 +205,9 @@ def test_payment_validation_and_ownership(client: TestClient, plans: None) -> No
     assert pay(client, alice, "success", plan="gold").status_code == 400
     assert pay(client, alice, "bitcoin").status_code == 422
     assert client.post(f"/api/v1/payments/{bobs_pending['id']}/bank-response",
-                       json={"approved": True}, headers=alice).status_code == 404  # fmt: skip
+                       json={"approved": True}, headers=alice).status_code == 404
     assert client.post("/api/v1/payments", json={"plan_code": "premium", "scenario": "success"}
-                       ).status_code == 401  # fmt: skip
+                       ).status_code == 401
     assert [p["id"] for p in client.get("/api/v1/me/payments", headers=alice).json()] == []
 
 
@@ -226,7 +226,7 @@ def test_admin_resolves_pending_payments(
     assert [(p["id"], p["user_email"]) for p in queue] == [(pending["id"], "user@example.com")]
 
     rejected = client.post(f"/api/v1/admin/payments/{pending['id']}/resolve",
-                           json={"approved": False}, headers=admin)  # fmt: skip
+                           json={"approved": False}, headers=admin)
     assert rejected.json()["status"] == "failed"
     assert client.get("/api/v1/admin/payments/pending", headers=admin).json() == []
 
@@ -238,7 +238,7 @@ def test_premium_after_payment_unlocks_1080p_without_ads(
     session.add(movie)
     session.flush()
     session.add(VideoAsset(title_id=movie.id, hls_path="s/master.m3u8",
-                           qualities=["360p", "720p", "1080p"], duration_sec=888))  # fmt: skip
+                           qualities=["360p", "720p", "1080p"], duration_sec=888))
     session.commit()
     headers = login(client, "upgrade@example.com")
 
@@ -260,14 +260,14 @@ def test_daily_check_reminds_and_expires(session: Session, plans: None) -> None:
     session.add_all(users)
     session.flush()
     for user, ends_in in zip(users, [timedelta(days=3), timedelta(hours=20), timedelta(days=10),
-                                     -timedelta(hours=1)], strict=True):  # fmt: skip
+                                     -timedelta(hours=1)], strict=True):
         session.add(Subscription(user_id=user.id, plan_id=premium.id,
                                  status=SubscriptionStatus.ACTIVE, started_at=now - timedelta(days=20),
-                                 expires_at=now + ends_in))  # fmt: skip
+                                 expires_at=now + ends_in))
     session.commit()
 
     service = SubscriptionService(PlanRepository(session), SubscriptionRepository(session),
-                                  build_event_bus(session), clock=lambda: now)  # fmt: skip
+                                  build_event_bus(session), clock=lambda: now)
     reminders, expired = service.check_expiring()
 
     assert (reminders, expired) == (2, 1)

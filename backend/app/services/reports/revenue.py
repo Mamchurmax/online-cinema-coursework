@@ -101,23 +101,23 @@ class RevenueReport(BaseReport[RevenueRaw, RevenueData]):
             Metric("arppu", "Дохід на платника", money(per_user), "money"),
             Metric("success_rate", "Успішність оплат", round(success_rate, 1), "percent"),
             Metric("active_subscriptions", "Активних підписок",
-                   sum(data.active_subscriptions.values())),  # fmt: skip
+                   sum(data.active_subscriptions.values())),
         ]
         charts = [
             Chart(
                 "daily_revenue", f"Дохід по {period.bucket_name}", "bar", "day",
                 [Series("revenue", "Дохід, грн")],
                 [{"day": period.label(d), "revenue": money(v)} for d, v in data.daily.items()],
-            ),  # fmt: skip
+            ),
             Chart(
                 "by_plan", "Дохід за тарифами", "pie", "plan", [Series("revenue", "Дохід, грн")],
                 [{"plan": p.name, "revenue": money(p.revenue)} for p in data.plans],
-            ),  # fmt: skip
+            ),
             Chart(
                 "statuses", "Статуси платежів", "bar", "status", [Series("count", "Платежів")],
                 [{"status": label, "count": data.statuses[s]}
                  for s, label in STATUS_LABELS.items()],
-            ),  # fmt: skip
+            ),
         ]
         total = data.revenue or Decimal(1)
         table = Table(
@@ -134,7 +134,7 @@ class RevenueReport(BaseReport[RevenueRaw, RevenueData]):
                  "share": round(float(p.revenue / total * 100), 1),
                  "active": data.active_subscriptions.get(p.name, 0)}
                 for p in data.plans
-            ],  # fmt: skip
+            ],
         )
         return ReportBody(metrics, charts, table)
 

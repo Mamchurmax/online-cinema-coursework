@@ -21,9 +21,9 @@ def titles(session: Session) -> list[Title]:
 
 def login(client: TestClient, email: str) -> dict[str, str]:
     client.post("/api/v1/auth/register",
-                json={"email": email, "password": "fav-pass-123", "display_name": "F"})  # fmt: skip
+                json={"email": email, "password": "fav-pass-123", "display_name": "F"})
     token = client.post("/api/v1/auth/login", data={"username": email, "password": "fav-pass-123"}
-                        ).json()["access_token"]  # fmt: skip
+                        ).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 

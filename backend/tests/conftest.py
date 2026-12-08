@@ -14,17 +14,17 @@ os.environ.update(
     }
 )
 
-from collections.abc import Iterator  # noqa: E402
+from collections.abc import Iterator
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import Engine, create_engine, event  # noqa: E402
-from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
-from sqlalchemy.pool import StaticPool  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
-from app.core.db import get_db  # noqa: E402
-from app.main import app  # noqa: E402
-from app.models import Base  # noqa: E402
+from app.core.db import get_db
+from app.main import app
+from app.models import Base
 
 
 @pytest.fixture
@@ -35,7 +35,7 @@ def engine() -> Iterator[Engine]:
     )
 
     @event.listens_for(engine, "connect")
-    def enable_foreign_keys(dbapi_connection, _record) -> None:  # noqa: ANN001
+    def enable_foreign_keys(dbapi_connection, _record) -> None:
         dbapi_connection.execute("PRAGMA foreign_keys=ON")
 
     Base.metadata.create_all(engine)

@@ -114,12 +114,12 @@ class ActivityReport(BaseReport[ActivityRaw, ActivityData]):
                 [Series("active", "Активні"), Series("new_users", "Нові")],
                 [{"day": period.label(d.day), "active": len(d.active), "new_users": d.new_users}
                  for d in data.days],
-            ),  # fmt: skip
+            ),
             Chart(
                 "daily_hours", f"Години перегляду по {period.bucket_name}", "bar", "day",
                 [Series("hours", "Годин")],
                 [{"day": period.label(d.day), "hours": hours(d.watch_sec)} for d in data.days],
-            ),  # fmt: skip
+            ),
         ]
         table = Table(
             "Найактивніші глядачі",
@@ -134,7 +134,7 @@ class ActivityReport(BaseReport[ActivityRaw, ActivityData]):
                 {"user": u.info.display_name, "email": u.info.email, "titles": len(u.titles),
                  "completions": u.completions, "hours": hours(u.watch_sec)}
                 for u in data.users[:TOP_USERS]
-            ],  # fmt: skip
+            ],
         )
         return ReportBody(metrics, charts, table)
 

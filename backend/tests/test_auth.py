@@ -125,7 +125,7 @@ def test_require_admin_allows_only_admins() -> None:
 def test_me_works_for_seeded_admin_with_local_domain(client: TestClient, session: Session) -> None:
     # scripts.seed creates admin@cinema.local; such a stored address must not break responses.
     admin = User(email="admin@cinema.local", password_hash="x", display_name="Admin",
-                 role=UserRole.ADMIN)  # fmt: skip
+                 role=UserRole.ADMIN)
     session.add(admin)
     session.commit()
     token = create_access_token(admin.id, UserRole.ADMIN, Settings.instance())

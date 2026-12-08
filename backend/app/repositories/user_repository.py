@@ -27,7 +27,7 @@ class UserRepository:
         items = self._db.scalars(
             select(User).where(condition).order_by(User.created_at.desc(), User.id.desc())
             .offset(offset).limit(limit)
-        ).all()  # fmt: skip
+        ).all()
         total = self._db.scalar(select(func.count()).select_from(User).where(condition)) or 0
         return items, total
 

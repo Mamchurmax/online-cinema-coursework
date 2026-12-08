@@ -61,6 +61,6 @@ class AdminPaymentRead(PaymentRead):
     user_email: str
 
     @classmethod
-    def from_payment(cls, payment) -> "AdminPaymentRead":  # noqa: ANN001
+    def from_payment(cls, payment) -> "AdminPaymentRead":
         data = PaymentRead.model_validate(payment).model_dump()
         return cls(**data, user_email=payment.user.email)

@@ -140,7 +140,7 @@ class CatalogAdminService:
         title.genres = list(genres)
         title.countries = list(countries)
 
-    def _save(self, item, what: str):  # noqa: ANN001, ANN202
+    def _save(self, item, what: str):
         try:
             self._content.save(item)
         except IntegrityError:
@@ -157,5 +157,5 @@ class CatalogAdminService:
         return title
 
 
-def _missing(what: str, object_id: int):  # noqa: ANN202
+def _missing(what: str, object_id: int):
     raise AdminNotFoundError(f"{what} {object_id} not found")

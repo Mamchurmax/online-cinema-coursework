@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
             state = "created" if created else "exists "
             ads = "with ads" if plan.has_ads else "no ads"
             print(f"plan {state} {plan.code}: {plan.price} / {plan.period_days} days, "
-                  f"up to {plan.max_quality}, {ads}")  # fmt: skip
+                  f"up to {plan.max_quality}, {ads}")
 
         if not args.admin_password:
             print("admin skipped: pass --admin-password or set ADMIN_PASSWORD")

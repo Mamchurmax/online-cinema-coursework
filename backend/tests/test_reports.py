@@ -50,18 +50,18 @@ def world(session: Session) -> dict:
     cartoon = Title(type=TitleType.MOVIE, title="Мрія Слонів", genres=[anim, drama])
     series = Title(type=TitleType.SERIES, title="Аркейн", genres=[anim], seasons=[
         Season(number=1, name="С1", episodes=[Episode(number=1, name="Е1"),
-                                              Episode(number=2, name="Е2")])])  # fmt: skip
+                                              Episode(number=2, name="Е2")])])
     u1 = User(email="ann@example.com", password_hash="x", display_name="Ann", created_at=at(1, month=10))
     u2 = User(email="bob@example.com", password_hash="x", display_name="Bob", created_at=at(2))
     u3 = User(email="cid@example.com", password_hash="x", display_name="Cid", created_at=at(5, 10))
     free = Plan(code="free", name="Free", price=Decimal(0), period_days=30, max_quality="720p",
-                has_ads=True)  # fmt: skip
+                has_ads=True)
     premium = Plan(code="premium", name="Premium", price=Decimal(99), period_days=30,
-                   max_quality="1080p", has_ads=False)  # fmt: skip
+                   max_quality="1080p", has_ads=False)
     session.add_all([old, cartoon, series, u1, u2, u3, free, premium])
     session.flush()
 
-    def video(**owner) -> VideoAsset:  # noqa: ANN003
+    def video(**owner) -> VideoAsset:
         return VideoAsset(**owner, hls_path="v.m3u8", qualities=["720p"], duration_sec=3600)
 
     episodes = series.seasons[0].episodes
@@ -70,13 +70,13 @@ def world(session: Session) -> dict:
     session.add_all([v_old, v_cartoon, v_e1, v_e2])
     session.flush()
 
-    def watch(user, asset, sec, done, moment):  # noqa: ANN001, ANN202
+    def watch(user, asset, sec, done, moment):
         return WatchHistory(user_id=user.id, video_asset_id=asset.id, progress_sec=sec,
-                            completed=done, last_watched_at=moment)  # fmt: skip
+                            completed=done, last_watched_at=moment)
 
-    def pay(user, status, moment, plan=premium):  # noqa: ANN001, ANN202
+    def pay(user, status, moment, plan=premium):
         return Payment(user_id=user.id, plan_id=plan.id, amount=plan.price, provider="mock",
-                       scenario=PaymentScenario.SUCCESS, status=status, created_at=moment)  # fmt: skip
+                       scenario=PaymentScenario.SUCCESS, status=status, created_at=moment)
 
     session.add_all([
         watch(u1, v_old, 3600, True, at(2)),
@@ -92,7 +92,7 @@ def world(session: Session) -> dict:
         pay(u1, PaymentStatus.SUCCEEDED, at(25, month=10)),  # before the period
         Subscription(user_id=u1.id, plan_id=premium.id, started_at=at(2), expires_at=at(2, month=12)),
         Subscription(user_id=u2.id, plan_id=premium.id, started_at=at(6), expires_at=at(6, month=12)),
-    ])  # fmt: skip
+    ])
     session.commit()
     return {"users": (u1, u2, u3)}
 
@@ -169,13 +169,13 @@ def test_popularity_report_ranks_titles_and_genres(session: Session, world: dict
     result = build(session, "popularity")
 
     assert metrics(result) == {"views": 4, "viewers": 3, "completions": 2, "titles": 3,
-                               "hours": hours(10500)}  # fmt: skip
+                               "hours": hours(10500)}
     assert [(r["title"], r["views"], r["completions"]) for r in result.table.rows] == [
-        ("Хрещений батько", 2, 1), ("Аркейн", 1, 1), ("Мрія Слонів", 1, 0)]  # fmt: skip
+        ("Хрещений батько", 2, 1), ("Аркейн", 1, 1), ("Мрія Слонів", 1, 0)]
     assert chart(result, "top_genres") == [{"genre": "Драма", "views": 3},
-                                           {"genre": "Мультфільм", "views": 2}]  # fmt: skip
+                                           {"genre": "Мультфільм", "views": 2}]
     assert chart(result, "by_type") == [{"type": "Фільми", "views": 3},
-                                        {"type": "Серіали", "views": 1}]  # fmt: skip
+                                        {"type": "Серіали", "views": 1}]
     assert result.notes  # the hook is used
 
 
@@ -185,7 +185,7 @@ def test_activity_report_counts_days_and_users(session: Session, world: dict) ->
     assert metrics(result) == {
         "users_total": 3, "new_users": 2, "active_users": 3, "hours": hours(10500),
         "hours_per_user": hours(3500), "completions": 2,
-    }  # fmt: skip
+    }
     daily = {row["day"]: (row["active"], row["new_users"]) for row in chart(result, "daily_users")}
     assert len(daily) == 7
     assert daily["2026-11-02"] == (1, 1)
@@ -202,14 +202,14 @@ def test_revenue_report_sums_successful_payments(session: Session, world: dict) 
     assert metrics(result) == {
         "revenue": 198.0, "payments": 2, "paying_users": 2, "arppu": 99.0,
         "success_rate": 66.7, "active_subscriptions": 2,
-    }  # fmt: skip
+    }
     revenue = {row["day"]: row["revenue"] for row in chart(result, "daily_revenue")}
     assert (revenue["2026-11-02"], revenue["2026-11-06"], revenue["2026-11-05"]) == (99, 99, 0)
     assert chart(result, "statuses") == [{"status": "Успішні", "count": 2},
                                          {"status": "Очікують", "count": 1},
-                                         {"status": "Відхилені", "count": 1}]  # fmt: skip
+                                         {"status": "Відхилені", "count": 1}]
     assert result.table.rows == [{"plan": "Premium", "payments": 2, "revenue": 198.0,
-                                  "share": 100.0, "active": 2}]  # fmt: skip
+                                  "share": 100.0, "active": 2}]
     assert any("очікують" in note for note in result.notes)
 
 
@@ -237,9 +237,9 @@ def test_service_validates_code_and_period(session: Session) -> None:
 
 def login(client: TestClient, email: str) -> dict[str, str]:
     client.post("/api/v1/auth/register",
-                json={"email": email, "password": "report-pass-1", "display_name": "Boss"})  # fmt: skip
+                json={"email": email, "password": "report-pass-1", "display_name": "Boss"})
     token = client.post("/api/v1/auth/login", data={"username": email, "password": "report-pass-1"}
-                        ).json()["access_token"]  # fmt: skip
+                        ).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -260,7 +260,7 @@ def test_reports_api(client: TestClient, session: Session, world: dict) -> None:
     body = client.get("/api/v1/admin/reports/revenue", params=params, headers=admin).json()
     assert body["period"] == {"start": "2026-11-01", "end": "2026-11-07"}
     assert body["metrics"][0] == {"key": "revenue", "label": "Дохід", "value": 198.0,
-                                  "format": "money"}  # fmt: skip
+                                  "format": "money"}
     assert {c["kind"] for c in body["charts"]} == {"bar", "pie"}
 
     for code in ("popularity", "activity"):
@@ -268,4 +268,4 @@ def test_reports_api(client: TestClient, session: Session, world: dict) -> None:
     assert client.get("/api/v1/admin/reports/nope", headers=admin).status_code == 404
     reversed_dates = {"date_from": "2026-11-07", "date_to": "2026-11-01"}
     assert client.get("/api/v1/admin/reports/activity", params=reversed_dates,
-                      headers=admin).status_code == 422  # fmt: skip
+                      headers=admin).status_code == 422

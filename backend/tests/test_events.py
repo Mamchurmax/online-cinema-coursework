@@ -61,14 +61,14 @@ def test_unsubscribed_observer_is_not_notified() -> None:
 def make_library(session: Session) -> tuple[User, VideoAsset, VideoAsset, Title, Title]:
     movie = Title(type=TitleType.MOVIE, title="Сінтел")
     series = Title(type=TitleType.SERIES, title="Серіал",
-                   seasons=[Season(number=1, name="С1", episodes=[Episode(number=1, name="Е1")])])  # fmt: skip
+                   seasons=[Season(number=1, name="С1", episodes=[Episode(number=1, name="Е1")])])
     viewer = User(email="v@example.com", password_hash="x", display_name="V")
     session.add_all([movie, series, viewer])
     session.flush()
     movie_video = VideoAsset(title_id=movie.id, hls_path="m.m3u8", qualities=["720p"],
-                             duration_sec=100)  # fmt: skip
+                             duration_sec=100)
     episode_video = VideoAsset(episode_id=series.seasons[0].episodes[0].id, hls_path="e.m3u8",
-                               qualities=["720p"], duration_sec=100)  # fmt: skip
+                               qualities=["720p"], duration_sec=100)
     session.add_all([movie_video, episode_video])
     session.commit()
     return viewer, movie_video, episode_video, movie, series
@@ -78,7 +78,7 @@ def test_title_watched_is_published_once_when_a_video_is_finished(session: Sessi
     viewer, movie_video, episode_video, movie, series = make_library(session)
     recorder = Recorder()
     history = WatchHistoryService(WatchHistoryRepository(session), VideoAssetRepository(session),
-                                  events=recorder)  # fmt: skip
+                                  events=recorder)
 
     history.save_progress(viewer, movie_video.id, 50)  # not finished yet
     history.save_progress(viewer, movie_video.id, 95)  # finished
@@ -100,7 +100,7 @@ def test_statistics_listener_counts_finished_views(session: Session) -> None:
 
     def history() -> WatchHistoryService:
         return WatchHistoryService(WatchHistoryRepository(session), VideoAssetRepository(session),
-                                   events=build_event_bus(session))  # fmt: skip
+                                   events=build_event_bus(session))
 
     history().save_progress(viewer, movie_video.id, 100)
     history().save_progress(viewer, movie_video.id, 100)  # same viewer again: counted once
@@ -113,13 +113,13 @@ def test_statistics_listener_counts_finished_views(session: Session) -> None:
 def test_finishing_via_api_updates_watch_count(client: TestClient, session: Session) -> None:
     _, movie_video, _, movie, _ = make_library(session)
     client.post("/api/v1/auth/register",
-                json={"email": "api@example.com", "password": "api-pass-123", "display_name": "A"})  # fmt: skip
+                json={"email": "api@example.com", "password": "api-pass-123", "display_name": "A"})
     token = client.post("/api/v1/auth/login",
                         data={"username": "api@example.com", "password": "api-pass-123"}
-                        ).json()["access_token"]  # fmt: skip
+                        ).json()["access_token"]
 
     client.put(f"/api/v1/me/history/{movie_video.id}", json={"position_sec": 100},
-               headers={"Authorization": f"Bearer {token}"})  # fmt: skip
+               headers={"Authorization": f"Bearer {token}"})
     session.refresh(movie)
 
     assert movie.watch_count == 1

@@ -93,7 +93,7 @@ class PopularityReport(BaseReport[PopularityRaw, PopularityData]):
             Metric("completions", "Переглянуто до кінця", sum(s.completions for s in data.titles)),
             Metric("titles", "Різних тайтлів", len(data.titles)),
             Metric("hours", "Годин перегляду", hours(sum(s.watch_sec for s in data.titles)),
-                   "hours"),  # fmt: skip
+                   "hours"),
         ]
         charts = [
             Chart(
@@ -101,18 +101,18 @@ class PopularityReport(BaseReport[PopularityRaw, PopularityData]):
                 [Series("views", "Переглядів"), Series("completions", "До кінця")],
                 [{"title": s.info.title, "views": s.views, "completions": s.completions}
                  for s in top],
-            ),  # fmt: skip
+            ),
             Chart(
                 "top_genres", "Популярні жанри", "bar", "genre", [Series("views", "Переглядів")],
                 [{"genre": g, "views": v}
                  for g, v in sorted(data.genre_views.items(), key=lambda gv: (-gv[1], gv[0]))
                  [:TOP_GENRES]],
-            ),  # fmt: skip
+            ),
             Chart(
                 "by_type", "Фільми та серіали", "pie", "type", [Series("views", "Переглядів")],
                 [{"type": TYPE_LABELS[t], "views": data.type_views[t]}
                  for t in TitleType if data.type_views[t]],
-            ),  # fmt: skip
+            ),
         ]
         table = Table(
             "Рейтинг тайтлів",
@@ -128,7 +128,7 @@ class PopularityReport(BaseReport[PopularityRaw, PopularityData]):
                 {"rank": i, "title": s.info.title, "type": TYPE_LABELS[s.info.type],
                  "views": s.views, "completions": s.completions, "hours": hours(s.watch_sec)}
                 for i, s in enumerate(top, start=1)
-            ],  # fmt: skip
+            ],
         )
         return ReportBody(metrics, charts, table)
 

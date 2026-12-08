@@ -23,7 +23,7 @@ from scripts import demo_data
 NOW = datetime(2026, 11, 12, 12, tzinfo=UTC)
 
 
-def count(session: Session, model) -> int:  # noqa: ANN001
+def count(session: Session, model) -> int:
     return session.scalar(select(func.count()).select_from(model))
 
 
@@ -32,10 +32,10 @@ def test_demo_data_is_added_once_and_removed_completely(session: Session) -> Non
     titles = [Title(type=TitleType.MOVIE, title=f"Film {i}", watch_count=5) for i in range(3)]
     session.add_all([owner, *titles,
                      Plan(code="premium", name="Premium", price=Decimal(149), period_days=30,
-                          max_quality="1080p", has_ads=False)])  # fmt: skip
+                          max_quality="1080p", has_ads=False)])
     session.flush()
     session.add_all([VideoAsset(title_id=t.id, hls_path="m.m3u8", qualities=["720p"],
-                                duration_sec=600) for t in titles])  # fmt: skip
+                                duration_sec=600) for t in titles])
     session.commit()
 
     demo_data.add(session, NOW)

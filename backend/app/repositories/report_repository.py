@@ -145,7 +145,7 @@ class ReportRepository:
             select(
                 Payment.user_id, Plan.code, Plan.name, Payment.amount, Payment.status,
                 Payment.created_at,
-            )  # fmt: skip
+            )
             .join(Plan, Plan.id == Payment.plan_id)
             .where(Payment.created_at >= start, Payment.created_at < end)
             .order_by(Payment.created_at)

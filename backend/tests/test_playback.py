@@ -45,16 +45,16 @@ MASTER = """#EXTM3U
 """
 
 FREE = Plan(code="free", name="Free", price=Decimal(0), period_days=30, max_quality="720p",
-            has_ads=True)  # fmt: skip
+            has_ads=True)
 PREMIUM = Plan(code="premium", name="Premium", price=Decimal(149), period_days=30,
-               max_quality="1080p", has_ads=False)  # fmt: skip
+               max_quality="1080p", has_ads=False)
 
 
 def asset(qualities: list[str] | None = None) -> VideoAsset:
     return VideoAsset(
         id=7, hls_path="sintel/master.m3u8", qualities=qualities or ["360p", "720p", "1080p"],
         duration_sec=888,
-    )  # fmt: skip
+    )
 
 
 def variant_uris(playlist: str) -> list[str]:
@@ -164,7 +164,7 @@ def media(session: Session) -> dict:
     session.add_all([movie, without_video])
     session.flush()
     video = VideoAsset(title_id=movie.id, hls_path="sintel/master.m3u8",
-                       qualities=["360p", "720p", "1080p"], duration_sec=888)  # fmt: skip
+                       qualities=["360p", "720p", "1080p"], duration_sec=888)
     session.add_all([video, Ad(name="Кінотеатр Premium", hls_path="ads/demo/master.m3u8")])
     session.commit()
 
@@ -192,7 +192,7 @@ def make_premium(session: Session, email: str) -> None:
     now = datetime.now(UTC)
     session.add(Subscription(user_id=user.id, plan_id=premium.id, status=SubscriptionStatus.ACTIVE,
                              started_at=now - timedelta(days=1),
-                             expires_at=now + timedelta(days=29)))  # fmt: skip
+                             expires_at=now + timedelta(days=29)))
     session.commit()
 
 
@@ -254,6 +254,6 @@ def test_video_only_in_forbidden_quality_is_403(
     headers = login(client)
 
     response = client.get(f"/api/v1/playback/assets/{media['video'].id}/master.m3u8",
-                          headers=headers)  # fmt: skip
+                          headers=headers)
 
     assert response.status_code == 403

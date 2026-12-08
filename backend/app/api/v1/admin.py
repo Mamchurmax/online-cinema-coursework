@@ -82,12 +82,12 @@ def get_catalog_admin(
         return CatalogImportService(
             adapter, titles, genres, countries,
             excluded_genre_ids=TMDB_NON_CINEMA_GENRE_IDS, max_episodes_per_season=100,
-        )  # fmt: skip
+        )
 
     return CatalogAdminService(
         titles, genres, countries, ContentRepository(db),
         importer if settings.tmdb_api_token else None,
-    )  # fmt: skip
+    )
 
 
 def get_media_library(
@@ -96,7 +96,7 @@ def get_media_library(
     return MediaLibraryService(
         settings.hls_root, TitleRepository(db), VideoAssetRepository(db), AdRepository(db),
         ContentRepository(db),
-    )  # fmt: skip
+    )
 
 
 def get_accounts_admin(db: DbSession) -> AccountsAdminService:
@@ -155,7 +155,7 @@ def import_title(body: TmdbImportRequest, _: AdminUser, catalog: CatalogAdmin):
 
 
 @router.post("/titles/{title_id}/seasons", response_model=SeasonRead,
-             status_code=status.HTTP_201_CREATED)  # fmt: skip
+             status_code=status.HTTP_201_CREATED)
 def add_season(title_id: int, body: SeasonInput, _: AdminUser, catalog: CatalogAdmin):
     try:
         return catalog.add_season(title_id, body.number, body.name)
@@ -181,7 +181,7 @@ def delete_season(season_id: int, _: AdminUser, catalog: CatalogAdmin):
 
 
 @router.post("/seasons/{season_id}/episodes", response_model=EpisodeRead,
-             status_code=status.HTTP_201_CREATED)  # fmt: skip
+             status_code=status.HTTP_201_CREATED)
 def add_episode(season_id: int, body: EpisodeInput, _: AdminUser, catalog: CatalogAdmin):
     try:
         return catalog.add_episode(season_id, body.model_dump())
@@ -219,7 +219,7 @@ def _video_read(asset: VideoAsset) -> VideoAssetAdminRead:
         id=asset.id, hls_path=asset.hls_path, qualities=asset.qualities,
         duration_sec=asset.duration_sec, title_id=title.id, title=title.title,
         episode_label=label,
-    )  # fmt: skip
+    )
 
 
 @router.get("/streams", response_model=list[StreamRead])

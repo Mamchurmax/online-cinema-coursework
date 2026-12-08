@@ -135,7 +135,7 @@ def test_unknown_video_and_missing_entry_are_reported(
 
 def login(client: TestClient, email: str) -> dict[str, str]:
     client.post("/api/v1/auth/register",
-                json={"email": email, "password": "viewer-pass-1", "display_name": "V"})  # fmt: skip
+                json={"email": email, "password": "viewer-pass-1", "display_name": "V"})
     token = client.post(
         "/api/v1/auth/login", data={"username": email, "password": "viewer-pass-1"}
     ).json()["access_token"]
@@ -147,7 +147,7 @@ def test_history_api_round_trip(client: TestClient, library: dict) -> None:
     movie, episode = library["movie"], library["episode"]
 
     saved = client.put(f"/api/v1/me/history/{movie.id}", json={"position_sec": 321},
-                       headers=headers)  # fmt: skip
+                       headers=headers)
     client.put(f"/api/v1/me/history/{episode.id}", json={"position_sec": 60}, headers=headers)
 
     assert saved.status_code == 200
@@ -168,7 +168,7 @@ def test_history_api_round_trip(client: TestClient, library: dict) -> None:
     entries = client.get("/api/v1/me/continue-watching", headers=headers).json()
     assert [e["title"] for e in entries] == ["Серіал", "Сінтел"]
     assert entries[0]["episode"] == {"id": entries[0]["episode"]["id"], "season_number": 2,
-                                     "number": 3, "name": "Третій"}  # fmt: skip
+                                     "number": 3, "name": "Третій"}
 
     removed = client.delete(f"/api/v1/me/history/{movie.id}", headers=headers)
     assert removed.status_code == 204
@@ -181,14 +181,14 @@ def test_history_is_private_and_validated(client: TestClient, library: dict) -> 
     alice = login(client, "alice@example.com")
     bob = login(client, "bob@example.com")
     client.put(f"/api/v1/me/history/{library['movie'].id}", json={"position_sec": 100},
-               headers=alice)  # fmt: skip
+               headers=alice)
 
     assert client.get("/api/v1/me/history", headers=bob).json() == []
     assert client.get("/api/v1/me/history").status_code == 401
     assert client.put(f"/api/v1/me/history/{library['movie'].id}", json={"position_sec": -1},
-                      headers=alice).status_code == 422  # fmt: skip
+                      headers=alice).status_code == 422
     assert client.put("/api/v1/me/history/999", json={"position_sec": 1},
-                      headers=alice).status_code == 404  # fmt: skip
+                      headers=alice).status_code == 404
 
 
 def test_playback_info_contains_resume_position(
