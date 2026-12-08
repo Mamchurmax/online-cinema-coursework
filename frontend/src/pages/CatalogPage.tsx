@@ -12,6 +12,8 @@ import { plural } from "../utils/format";
 import { FilterBar } from "./catalog/FilterBar";
 import { filtersFromParams, filtersToParams, hasActiveFilters, PAGE_SIZE } from "./catalog/filters";
 
+const FIRST_ROW = 6;
+
 export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => filtersFromParams(params), [params]);
@@ -30,9 +32,11 @@ export function CatalogPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const showRows = !hasActiveFilters(filters) && filters.page === 1;
+
   return (
     <section>
-      {!hasActiveFilters(filters) && filters.page === 1 && (
+      {showRows && (
         <>
           <ContinueWatching />
           <Recommendations />
@@ -84,8 +88,9 @@ export function CatalogPage() {
       ) : (
         <>
           <div className={`title-grid ${isPlaceholderData ? "title-grid--loading" : ""}`}>
-            {data.items.map((title) => (
-              <TitleCard key={title.id} title={title} />
+            {data.items.map((title, index) => (
+              // Without the rows above (filters or page 2+), the first row is on the first screen.
+              <TitleCard key={title.id} title={title} eager={!showRows && index < FIRST_ROW} />
             ))}
           </div>
           <Pagination page={data.page} pages={data.pages} onChange={changePage} />
