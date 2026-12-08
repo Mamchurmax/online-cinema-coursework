@@ -8,6 +8,11 @@ import { AuthProvider } from "./auth/AuthProvider";
 import "./index.css";
 import { router } from "./router";
 
+// Popover is new enough that older browsers (e.g. Safari before 17) lack it.
+if (!("popover" in HTMLElement.prototype)) {
+  void import("@oddbird/popover-polyfill");
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
